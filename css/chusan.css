@@ -53,14 +53,7 @@ svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .nav a.sub{justify-content:center;color:#55637f}
 .nav a.sub.active{background:var(--primary-l);color:var(--primary-d);width:max-content;margin:0 auto;border-radius:20px;padding:5px 14px}
 .side-spacer{flex:1}
-.support{margin:12px;background:var(--primary-l);border:1px solid #d3e2fc;border-radius:10px;padding:14px}
-.support svg{color:var(--primary);margin-bottom:6px}
-.support svg.bot{width:22px;height:22px}
 .chart .empty{position:absolute;left:34px;right:0;top:0;bottom:22px;display:grid;place-items:center;color:var(--muted);font-size:11px;pointer-events:none}
-.support b{display:block;font-size:11px;margin-bottom:6px}
-.support p{font-size:9px;color:var(--muted);margin-bottom:8px}
-.support a{font-size:10px;font-weight:600;color:var(--primary-d);text-decoration:none;display:inline-flex;gap:4px;align-items:center}
-.support a svg{width:10px;height:10px;margin:0}
 .user{border-top:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;gap:8px}
 .avatar{width:20px;height:20px;border-radius:50%;background:#102a5c;color:#fff;font-size:9px;font-weight:600;display:grid;place-items:center;flex:none}
 .user div{flex:1;line-height:1.2}
@@ -158,7 +151,8 @@ select.sel{appearance:none;border:1px solid var(--border);background:#fff url("d
 .toolbar .total b{color:var(--primary)}
 .toolbar .ghost{background:none;border:0;display:flex;gap:5px;align-items:center;font-size:11px;color:#444}
 .table-wrap{width:100%;overflow-x:auto}
-#courtTableWrap .tbl{min-width:940px}
+#courtTableWrap{overflow-x:auto}
+#courtTableWrap .tbl{min-width:1020px}
 .withdraw-history{max-width:900px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px}
 .withdraw-history h2{font-size:15px;margin-bottom:12px}
 .withdraw-history .tbl{min-width:620px}
@@ -347,6 +341,10 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #
   .p-ava{padding-right:0}
   .report-head .ctrl{width:100%}
   .date-filter{flex:1}
+  .owner-filter-row{flex-direction:column;align-items:stretch}
+  .owner-filter-row select{max-width:none}
+  .owner-post-controls{align-items:stretch}
+  .owner-post-controls .owner-tabs{flex-wrap:wrap}
 }
 
 /* ===== Khung giờ & giá ===== */
@@ -434,7 +432,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #
 /* === BO SUNG THEO FLOWCHART === */
 .report-head .ctrl{flex-wrap:wrap}
 .date-filter{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-.date-filter input{height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font:inherit;color:var(--text)}
+.date-filter input{height:36px;border:1px solid var(--border);border-radius:7px;padding:0 8px;font:inherit;color:var(--text)}
 .transactions{margin-top:22px}
 .transactions h3{font-size:15px;margin-bottom:12px}
 .transactions .table-wrap{overflow-x:auto}
@@ -443,9 +441,37 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #
 .owner-tabs{display:flex;gap:8px;margin:18px 0}
 .owner-tabs button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:9px 14px}
 .owner-tabs button.active{background:var(--primary);color:#fff}
+.nav-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:auto;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700}
+.nav-badge[hidden]{display:none}
+.owner-settings-pane[hidden],.owner-feedback-pane[hidden]{display:none}
+.owner-settings-pane>.owner-form{margin-top:14px}
+.owner-feedback-pane .owner-form{margin-top:10px}
+.owner-note{max-width:680px;margin:14px 0 0;padding:10px 12px;border:1px solid var(--amber-bd);border-radius:8px;background:var(--amber-bg);color:var(--amber);font-size:11px}
+.price-sync{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;color:var(--muted);font-size:11px}
+.price-sync input{accent-color:var(--primary)}
+.owner-post-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.owner-post-controls .owner-tabs{margin:12px 0}
+.owner-filter-row{display:flex;gap:8px;align-items:center;margin:12px 0 14px;max-width:620px}
+.owner-filter-row input,.owner-filter-row select{min-width:0;width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);font:inherit;font-size:11px}
+.owner-filter-row select{max-width:220px}
+.owner-post-thumb{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.owner-card .post-badges{display:flex;gap:6px;flex-wrap:wrap}
+.owner-card .post-badges small{display:inline-block;margin:0}
+.post-source{color:var(--primary-d)!important;background:var(--primary-l);border:0;border-radius:10px;padding:2px 7px}
+.post-image-editor{display:flex;align-items:flex-start;gap:10px;margin-top:8px}
+.post-image-editor[hidden]{display:none}
+.post-image-editor img{width:150px;max-height:110px;object-fit:cover;border-radius:7px}
+.post-reader-image{display:block;max-width:100%;max-height:55vh;object-fit:contain;margin:0 auto 14px;border-radius:8px}
+.post-reader-image[hidden]{display:none}
+.owner-card-actions .btn.mark-read{color:var(--primary-d)}
 .owner-form{max-width:680px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin:14px 0}
 .owner-form label{display:block;font-weight:600;margin:10px 0 5px}
 .owner-form input,.owner-form textarea,.owner-form select{width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;font:inherit}
+.err{display:block;color:var(--red);font-size:11px;margin-top:6px}
+#ownerPostModal .mbox label{display:block;font-size:11px;font-weight:600;margin:10px 0 5px}
+#ownerPostModal .mbox input,#ownerPostModal .mbox select,#ownerPostModal .mbox textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:7px;font:inherit}
+#ownerPostModal .mbox .btns{margin-top:14px}
+#ownerReaderContent{white-space:pre-wrap;margin-bottom:16px}
 .owner-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .owner-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px}
 .owner-card h3{margin:10px 0}
