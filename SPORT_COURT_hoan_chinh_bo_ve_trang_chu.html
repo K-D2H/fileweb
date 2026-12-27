@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="auth.js" data-guard="customer"></script>
+<title>SPORT.COURT - Đặt sân thể thao nhanh chóng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/khach.css">
+</head>
+
+<body>
+  <!-- BỘ ICON SVG ĐỒNG BỘ (LUCIDE-STYLE STROKE ICONS) -->
+  <svg class="s1" width="0" height="0" aria-hidden="true">
+    <defs>
+      <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+      <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-11a6 6 0 1112 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+      <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></symbol>
+      <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+      <symbol id="ic-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.7a2 2 0 002-1.6L22 7H6"/></symbol>
+      <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+      <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+      <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></symbol>
+      <symbol id="ic-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+      <symbol id="ic-sport" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 010 18M3 12a14 14 0 0118 0"/></symbol>
+      <symbol id="ic-racket" viewBox="0 0 24 24"><circle cx="14" cy="10" r="6"/><path d="M9.5 14.5L4 20M11 7l6 6M14 6l4 4"/></symbol>
+      <symbol id="ic-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+      <symbol id="ic-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+      <symbol id="ic-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+      <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></symbol>
+      <symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+      <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M10.3 3.8L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.8a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="ic-sunrise" viewBox="0 0 24 24"><path d="M12 2v4M4.9 10.9l2.8 2.8M2 18h20M19.1 10.9l-2.8 2.8M7 18a5 5 0 0110 0"/></symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
+      <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></symbol>
+      <symbol id="ic-sort" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+      <symbol id="ic-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="ic-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7M7.5 8a2.5 2.5 0 010-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 010 5"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- HEADER DÙNG CHUNG -->
+  <header class="site-header">
+    <div class="container header-in">
+      <a class="logo" href="#" id="navLogo">
+        <svg viewBox="0 0 44 30" aria-hidden="true">
+          <path d="M14 2h28l-5 8H9z" fill="#1e40af" />
+          <path d="M8 12h28l-5 7H3z" fill="#d95d1e" />
+          <path d="M4 21h24l-4 7H0z" fill="#1e40af" />
+        </svg>SPORT.COURT
+      </a>
+
+      <button type="button" class="btn-back" id="navBack" hidden>
+        <svg class="ic ic-sm"><use href="#ic-arrow-left"/></svg>Quay lại danh sách
+      </button>
+
+      <div class="search-box" id="navSearchWrap">
+        <svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg>
+        <input id="q" type="search" placeholder="Tìm tên sân, khu vực hoặc môn thể thao..." aria-label="Tìm kiếm sân">
+      </div>
+
+      <div class="head-right">
+        <button type="button" class="btn-nav-login" id="btnOpenLogin">Đăng nhập</button>
+        <div class="user-menu" id="userMenuHost" hidden>
+          <button type="button" class="user-btn" aria-haspopup="true" aria-expanded="false">
+            <span class="avatar"><svg class="ic ic-sm"><use href="#ic-user"/></svg></span>
+            <span class="uname" id="userNameLbl">Tài khoản</span>
+            <svg class="ic ic-sm s2"><use href="#ic-chev"/></svg>
+          </button>
+          <div class="user-panel" hidden role="menu">
+            <button type="button" data-um="profile"><svg class="ic"><use href="#ic-user"/></svg>Hồ sơ cá nhân</button>
+            <button type="button" data-um="password"><svg class="ic"><use href="#ic-lock"/></svg>Đổi mật khẩu</button>
+            <hr>
+            <button type="button" data-um="logout" class="danger"><svg class="ic"><use href="#ic-logout"/></svg>Đăng xuất</button>
+          </div>
+        </div>
+        <div class="user-menu" id="cartMenuHost">
+          <button type="button" class="cart-btn" aria-haspopup="true" aria-expanded="false" title="Sân của tôi">
+            <svg class="ic ic-lg"><use href="#ic-cart"/></svg><b id="cartCount">0</b>
+          </button>
+          <div class="user-panel" hidden role="menu">
+            <button type="button" data-um="booked"><svg class="ic"><use href="#ic-clipboard"/></svg>Sân đã đặt sắp tới</button>
+            <button type="button" data-um="history"><svg class="ic"><use href="#ic-history"/></svg>Lịch sử & Đánh giá</button>
+          </div>
+        </div>
+        <details class="customer-links">
+          <summary aria-expanded="false">Khám phá</summary>
+          <div class="user-panel">
+            <a href="#view-news" data-customer-view="news">Tin tức SPORT.COURT</a>
+            <a href="#view-community" data-customer-view="community">Cộng đồng</a>
+            <a href="#view-posts" data-customer-view="posts">Bài đăng của tôi</a>
+            <a href="#view-notifs" data-customer-view="notifs">Thông báo</a>
+            <a href="#view-support" data-customer-view="support">Hỗ trợ</a>
+            <a href="#view-bug" data-customer-view="bug">Báo lỗi</a>
+            <a href="#view-drinks" data-customer-view="drinks">Đồ uống</a>
+            <a href="#view-wheel" data-customer-view="wheel">Vòng quay may mắn</a>
+            <a href="#view-account" data-customer-view="account">Tài khoản &amp; đội của tôi</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <!-- TRANG CHỦ -->
+  <section id="view-search">
+    <main class="container">
+      <div class="hero">
+        <div>
+          <span class="hero-tag">ĐẶT SÂN TRONG 3 BƯỚC</span>
+          <h1>Tìm & đặt sân thể thao gần bạn chỉ trong vài giây</h1>
+          <p>Xem lịch trống trực quan theo từng buổi, giá niêm yết rõ ràng cho Bóng đá, Cầu lông, Pickleball và Bóng chuyền.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn-cta" id="heroBookBtn">
+              <svg class="ic"><use href="#ic-calendar"/></svg>Xem danh sách sân ngay
+            </button>
+            <button type="button" class="btn-outline" data-quick-cat="pickleball">
+              <svg class="ic"><use href="#ic-racket"/></svg>Sân Pickleball
+            </button>
+            <button type="button" class="btn-outline" data-quick-cat="bongda">
+              <svg class="ic"><use href="#ic-sport"/></svg>Sân Bóng đá
+            </button>
+          </div>
+          <!-- THANH CHỈ SỐ UY TÍN (SOCIAL PROOF) -->
+          <div class="social-proof" aria-label="Chỉ số uy tín hệ thống">
+            <span class="sp-item"><svg class="ic ic-sm"><use href="#ic-pin"/></svg><b>100+</b> Cụm sân</span>
+            <span class="sp-dot">·</span>
+            <span class="sp-item"><svg class="ic ic-sm"><use href="#ic-check-circle"/></svg><b>15.000+</b> Lượt đặt</span>
+            <span class="sp-dot">·</span>
+            <span class="sp-item sp-star"><svg class="ic ic-sm ic-fill"><use href="#ic-star"/></svg><b>4.8/5</b> Đánh giá từ người chơi</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 260 200">
+            <circle cx="140" cy="105" r="82" fill="#eff6ff" />
+            <path d="M95 190 C95 140, 185 140, 185 190 Z" fill="#1e40af" />
+            <path d="M125 148 L140 165 L155 148" fill="none" stroke="#fff" stroke-width="3" />
+            <rect x="130" y="122" width="20" height="24" rx="8" fill="#f3c6a5" />
+            <circle cx="138" cy="96" r="32" fill="#f3c6a5" />
+            <path d="M110 85 C112 58, 168 58, 170 90 C160 76, 128 74, 110 85 Z" fill="#1e293b" />
+            <circle cx="122" cy="96" r="3.5" fill="#1e293b" />
+            <circle cx="136" cy="96" r="3.5" fill="#1e293b" />
+            <circle cx="120.8" cy="95" r="1.2" fill="#fff" />
+            <circle cx="134.8" cy="95" r="1.2" fill="#fff" />
+            <path d="M122 109 Q129 115 137 109" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="82" cy="142" r="22" fill="#d95d1e" />
+            <path d="M64 134 Q82 142 100 134 M64 150 Q82 142 100 150" fill="none" stroke="#fff" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- THANH BỘ LỌC -->
+      <div class="filterbar" id="filterSection">
+        <div class="filter-in">
+          <div class="dd" id="dd-area">
+            <button type="button" class="dd-btn">
+              <svg class="ic ic-lead"><use href="#ic-pin"/></svg>
+              <span class="lbl">Khu vực</span>
+              <span class="arrow"><svg class="ic ic-sm"><use href="#ic-chev"/></svg></span>
+            </button>
+            <div class="dd-panel wide">
+              <div class="field">
+                <label for="selProvince">Tỉnh / Thành phố</label>
+                <select id="selProvince"><option value="">Tất cả tỉnh/thành</option></select>
+              </div>
+              <div class="field s3">
+                <label for="selWard">Xã / Phường</label>
+                <select id="selWard" disabled><option value="">Chọn tỉnh trước</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="dd" id="dd-type">
+            <button type="button" class="dd-btn">
+              <svg class="ic ic-lead"><use href="#ic-sport"/></svg>
+              <span class="lbl">Môn thể thao</span>
+              <span class="arrow"><svg class="ic ic-sm"><use href="#ic-chev"/></svg></span>
+            </button>
+            <div class="dd-panel"></div>
+          </div>
+          <div class="dd" id="dd-rating">
+            <button type="button" class="dd-btn">
+              <svg class="ic ic-lead"><use href="#ic-star"/></svg>
+              <span class="lbl">Đánh giá</span>
+              <span class="arrow"><svg class="ic ic-sm"><use href="#ic-chev"/></svg></span>
+            </button>
+            <div class="dd-panel"></div>
+          </div>
+          <div class="dd" id="dd-price">
+            <button type="button" class="dd-btn">
+              <svg class="ic ic-lead"><use href="#ic-tag"/></svg>
+              <span class="lbl">Mức giá</span>
+              <span class="arrow"><svg class="ic ic-sm"><use href="#ic-chev"/></svg></span>
+            </button>
+            <div class="dd-panel"></div>
+          </div>
+          <label class="dd hour-filter" for="filterHour">
+            <select id="filterHour" aria-label="Lọc theo khung giờ">
+              <option value="">Khung giờ: Tất cả</option>
+              <option value="morning">Sáng 06:00–12:00</option>
+              <option value="afternoon">Chiều 12:00–17:00</option>
+              <option value="evening">Tối 17:00–22:00</option>
+            </select>
+          </label>
+          <div class="filter-sep">
+            <button type="button" class="btn-reset" id="searchFilters"><svg class="ic ic-sm"><use href="#ic-search"/></svg>Tìm kiếm</button>
+            <button type="button" class="btn-reset" id="reset">
+              <svg class="ic ic-sm"><use href="#ic-x"/></svg>Xóa lọc
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH SÂN + KHOẢNG TRỐNG QUẢNG CÁO 2 BÊN -->
+      <div class="catalog-stage">
+        <!-- Lề trái (chỉ hiện trên màn hình rộng >= 1560px): Thẻ sân Tài trợ -->
+        <aside class="side-rail side-rail-left" aria-label="Sân tài trợ nổi bật">
+          <div class="rail-card">
+            <span class="rail-badge"><svg class="ic ic-sm"><use href="#ic-spark"/></svg>Tài trợ</span>
+            <h4>Sân Pickleball FLC Mỹ Đình</h4>
+            <p>6 sân chuẩn quốc tế, có mái che & đèn LED chống chói. Đặt ngay chỉ từ 70k/giờ.</p>
+            <button type="button" class="rail-btn" data-open-court="0">Xem lịch ngay</button>
+          </div>
+        </aside>
+
+        <!-- Lề phải (chỉ hiện trên màn hình rộng >= 1560px): Ưu đãi phụ kiện & mã giảm giá -->
+        <aside class="side-rail side-rail-right" aria-label="Ưu đãi thể thao">
+          <div class="rail-card promo-side">
+            <span class="rail-badge"><svg class="ic ic-sm"><use href="#ic-gift"/></svg>Ưu đãi</span>
+            <h4>Giảm 20% khi đặt sân & thuê vợt</h4>
+            <p>Nhập mã <b>SPORT20</b> khi thanh toán hoặc mua phụ kiện tại quầy sân.</p>
+            <button type="button" class="rail-btn" data-copy-code="SPORT20">Lưu mã SPORT20</button>
+          </div>
+        </aside>
+
+        <div class="section-head">
+          <h2>Danh sách sân thể thao</h2>
+          <div class="section-tools">
+            <div class="result-info" id="info"></div>
+            <label class="sort-wrap">
+              <svg class="ic ic-sm"><use href="#ic-sort"/></svg>
+              <span>Sắp xếp:</span>
+              <select id="sortBy" aria-label="Sắp xếp danh sách sân">
+                <option value="popular">Phổ biến nhất</option>
+                <option value="price-asc">Giá thấp đến cao</option>
+                <option value="rating-desc">Đánh giá cao nhất</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid" id="grid"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="foot-grid">
+          <div class="foot-info">
+            <a class="logo s4" href="#">SPORT.COURT</a>
+            <div>Đặt sân thể thao — Kết nối đam mê</div>
+            <div><svg class="ic ic-sm"><use href="#ic-phone"/></svg>Hotline: <span class="hot">0377 338 8006</span></div>
+            <div><svg class="ic ic-sm"><use href="#ic-mail"/></svg>Email: khodt@sportc.vn</div>
+          </div>
+          <div class="foot-col">
+            <h4>Hệ thống sân toàn quốc</h4>
+            <p>Hơn 100+ cụm sân đạt chuẩn tại Hà Nội, TP. Hồ Chí Minh và Đà Nẵng.</p>
+          </div>
+          <div class="foot-col">
+            <h4>Hỗ trợ người chơi</h4>
+            <p>Hoàn tiền 50% minh bạch khi hủy lịch trước giờ chơi. Hỗ trợ 06:00 – 22:00 hàng ngày.</p>
+          </div>
+        </div>
+        <div class="copy">
+          <span>© 2026 SPORT.COURT. All rights reserved.</span>
+          <span>Điều khoản sử dụng · Chính sách bảo mật</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <section class="container customer-extra-view" id="view-account" hidden>
+    <div class="section-head"><div><h2>Tài khoản</h2><p class="s5">Thông tin cá nhân, bảo mật và đội thể thao của bạn.</p></div></div>
+    <div class="tabs customer-tabs" id="accountTabs">
+      <button type="button" class="active" data-account-tab="profile">Thông tin cá nhân</button>
+      <button type="button" data-account-tab="password">Đổi mật khẩu</button>
+      <button type="button" data-account-tab="teams">Đội của tôi</button>
+    </div>
+    <div class="customer-pane active" id="account-profile"><div id="accountProfile"></div><button class="btn-primary" id="accountEditProfile" type="button">Sửa thông tin</button></div>
+    <div class="customer-pane" id="account-password"><p>Đổi mật khẩu đăng nhập.</p><button class="btn-primary" id="accountChangePassword" type="button">Mở biểu mẫu đổi mật khẩu</button></div>
+    <div class="customer-pane" id="account-teams">
+      <form id="teamForm" class="inline-form">
+        <h3>Tạo đội mới</h3><label for="teamName">Tên đội</label><input id="teamName" required>
+        <label for="teamSport">Môn thể thao</label><select id="teamSport"><option>Bóng đá</option><option>Cầu lông</option><option>Pickleball</option><option>Bóng chuyền</option></select>
+        <label for="teamArea">Khu vực</label><input id="teamArea" required>
+        <label for="teamMembers">Số thành viên</label><input id="teamMembers" type="number" min="1" value="1" required>
+        <button class="btn-primary" type="submit">Tạo đội</button>
+      </form><div id="myTeams"></div>
+    </div>
+  </section>
+
+  <section class="container customer-extra-view" id="view-news" hidden>
+    <div class="section-head"><div><h2>Khám phá SPORT.COURT</h2><p class="s5">Tin tức và hướng dẫn mới nhất.</p></div><input id="newsSearch" type="search" placeholder="Tìm tin tức"></div>
+    <div class="community-list" id="newsList"></div>
+  </section>
+  <section class="container customer-extra-view" id="view-community" hidden>
+    <div class="section-head"><div><h2>Cộng đồng SPORT.COURT</h2><p class="s5">Bài viết và đội thể thao đang tìm thành viên.</p></div></div>
+    <div class="tabs customer-tabs" id="communityTabs"><button type="button" class="active" data-community-tab="posts">Bài đăng cộng đồng</button><button type="button" data-community-tab="teams">Đội cộng đồng</button></div>
+    <div class="customer-pane active" id="community-posts"><div class="community-list" id="communityList"></div></div>
+    <div class="customer-pane" id="community-teams"><div class="community-list" id="communityTeams"></div></div>
+  </section>
+  <section class="container customer-extra-view" id="view-posts" hidden>
+    <div class="section-head"><div><h2>Bài đăng của tôi</h2><p class="s5">Bài viết do tài khoản của bạn tạo.</p></div><button class="btn-primary" id="postCreate" type="button">Tạo bài đăng</button></div>
+    <div class="community-list" id="myPosts"></div>
+  </section>
+  <section class="container customer-extra-view" id="view-notifs" hidden>
+    <div class="section-head"><div><h2>Trung tâm thông báo</h2><p class="s5">Thông báo chung và dành cho khách hàng.</p></div><button class="btn-ghost" id="markNotifsRead" type="button">Đánh dấu đã đọc</button></div>
+    <div class="community-list" id="notifList"></div>
+  </section>
+  <section class="container customer-extra-view" id="view-support" hidden>
+    <div class="section-head"><div><h2>Trung tâm hỗ trợ</h2></div></div>
+    <div class="help-faq"><details><summary>Làm sao để đặt sân?</summary><p>Chọn sân, ngày, khung giờ rồi làm theo hướng dẫn thanh toán.</p></details><details><summary>Làm sao để hủy đơn?</summary><p>Mở mục lịch đặt, chọn đơn sắp tới và xác nhận hủy.</p></details></div>
+    <form class="inline-form" id="supportForm"><h3>Gửi yêu cầu hỗ trợ</h3><label for="supportTitle">Tiêu đề</label><input id="supportTitle" required><label for="supportContent">Nội dung</label><textarea id="supportContent" rows="4" required></textarea><button class="btn-primary">Gửi yêu cầu</button></form>
+  </section>
+  <section class="container customer-extra-view" id="view-bug" hidden>
+    <div class="section-head"><div><h2>Báo lỗi hệ thống</h2><p class="s5">Mô tả lỗi để đội ngũ có thể kiểm tra.</p></div></div>
+    <form class="inline-form" id="bugForm"><label for="bugTitle">Tiêu đề lỗi</label><input id="bugTitle" required><label for="bugContent">Mô tả</label><textarea id="bugContent" rows="4" required></textarea><button class="btn-primary">Gửi báo lỗi</button></form><div id="bugList" class="community-list"></div>
+  </section>
+  <section class="container customer-extra-view" id="view-drinks" hidden>
+    <div class="section-head"><div><h2>Đồ uống thể thao</h2><p class="s5">Đặt kèm sân (bản demo).</p></div></div>
+    <div id="drinkCart" class="drink-cart" aria-live="polite"></div>
+    <div class="drink-grid" id="drinkList"></div>
+  </section>
+  <section class="container customer-extra-view" id="view-wheel" hidden>
+    <div class="section-head"><div><h2>Vòng quay may mắn</h2><p class="s5">Một lượt quay demo mỗi ngày.</p></div></div>
+    <div class="wheel-box">
+      <div class="wheel-stage"><span class="wheel-pointer" aria-hidden="true">▼</span><svg class="wheel-svg" id="wheelGraphic" viewBox="0 0 300 300" role="img" aria-label="Vòng quay gồm sáu phần thưởng">
+        <path d="M150 150L150 5A145 145 0 0 1 275.6 77.5Z" fill="#1e40af"/><path d="M150 150L275.6 77.5A145 145 0 0 1 275.6 222.5Z" fill="#d95d1e"/>
+        <path d="M150 150L275.6 222.5A145 145 0 0 1 150 295Z" fill="#0f766e"/><path d="M150 150L150 295A145 145 0 0 1 24.4 222.5Z" fill="#7c3aed"/>
+        <path d="M150 150L24.4 222.5A145 145 0 0 1 24.4 77.5Z" fill="#b7791f"/><path d="M150 150L24.4 77.5A145 145 0 0 1 150 5Z" fill="#15803d"/>
+        <circle cx="150" cy="150" r="20" fill="#fff"/><text x="185" y="52" fill="#fff">SPORT10</text><text x="236" y="145" fill="#fff">SPORT20</text>
+        <text x="185" y="252" fill="#fff">Nước suối</text><text x="67" y="252" fill="#fff">Giảm giá</text>
+        <text x="25" y="145" fill="#fff">Thử lại</text><text x="70" y="52" fill="#fff">May mắn</text>
+      </svg></div>
+      <button class="btn-primary" id="spinWheel" type="button">Quay ngay</button><p id="wheelResult" role="status"></p>
+    </div>
+  </section>
+
+  <!-- TRANG CHI TIẾT SÂN -->
+  <section id="view-detail" hidden>
+    <main class="container">
+      <div class="crumb"><a href="#" id="dtCrumb">Trang chủ</a> › <b id="dtCrumbName"></b></div>
+      <div class="dt-wrap">
+        <div>
+          <div class="panel">
+            <div class="dt-hero" id="dtHero"></div>
+            <div class="dt-info">
+              <h1 id="dtName"></h1>
+              <div class="dt-addr" id="dtAddr"></div>
+              <div class="dt-stats">
+                <div class="stat"><small>Đánh giá</small><b id="dtRate"></b></div>
+                <div class="stat"><small>Số lượng</small><b id="dtCount"></b></div>
+                <div class="stat"><small>Giờ mở cửa</small><b id="dtOpenHours">06:00 – 22:00</b></div>
+                <div class="stat"><small>Giá thuê</small><b id="dtPrice"></b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel sec">
+            <h2>Chọn ngày & khung giờ</h2>
+            <p class="sub">Nhấn vào ô có ký hiệu <b>○</b> để chọn giờ chơi (mỗi ô tương ứng 1 giờ).</p>
+            <div class="legend">
+              <span><i class="lg-box lg-free">○</i> Còn trống</span>
+              <span><i class="lg-box lg-sel">✓</i> Đang chọn</span>
+              <span><i class="lg-box lg-booked">×</i> Đã đặt</span>
+              <span><i class="lg-box lg-past">–</i> Đã qua giờ</span>
+              <span><i class="lg-box lg-unavail">×</i> Không khả dụng</span>
+            </div>
+            <div class="days" id="dtDays"></div>
+            <div class="period-tabs" id="periodTabs">
+              <button type="button" class="p-tab on" data-p="morning"><svg class="ic ic-sm"><use href="#ic-sunrise"/></svg>Sáng (06:00 – 12:00)</button>
+              <button type="button" class="p-tab" data-p="afternoon"><svg class="ic ic-sm"><use href="#ic-sun"/></svg>Chiều (12:00 – 17:00)</button>
+              <button type="button" class="p-tab" data-p="evening"><svg class="ic ic-sm"><use href="#ic-moon"/></svg>Tối (17:00 – 22:00)</button>
+            </div>
+            <div class="sched-wrap" id="dtSched"></div>
+          </div>
+        </div>
+
+        <aside class="panel book-card">
+          <h2>Thông tin đặt sân</h2>
+          <p class="sub">Kiểm tra khung giờ và xác nhận để thanh toán.</p>
+          <div class="picked" id="picked"></div>
+          <form id="formBook" novalidate>
+            <div class="field">
+              <label for="bkName">Họ và tên</label>
+              <div class="input"><input id="bkName" type="text" placeholder="Nguyễn Văn A"></div>
+              <em class="err"></em>
+            </div>
+            <div class="field">
+              <label for="bkPhone">Số điện thoại</label>
+              <div class="input"><input id="bkPhone" type="tel" placeholder="0901234567"></div>
+              <em class="err"></em>
+            </div>
+            <div class="field">
+              <label for="bkEmail">Email nhận xác nhận</label>
+              <div class="input"><input id="bkEmail" type="email" placeholder="ban@example.com"></div>
+              <em class="err"></em>
+            </div>
+            <div class="field">
+              <label for="bkNote">Ghi chú (không bắt buộc)</label>
+              <div class="input ta"><textarea id="bkNote" placeholder="VD: Cần thuê thêm vợt hoặc bóng..."></textarea></div>
+            </div>
+            <label class="repeat-booking"><input id="recurringEnabled" type="checkbox"> Đặt lịch cố định</label>
+            <div class="field"><label for="recurringWeeks">Số tuần</label><select id="recurringWeeks" disabled><option value="2">2 tuần</option><option value="4">4 tuần</option><option value="8">8 tuần</option></select></div>
+            <div class="field promo-field">
+              <label for="bkPromo">Mã ưu đãi (không bắt buộc)</label>
+              <div class="promo-controls"><input id="bkPromo" type="text" autocomplete="off" placeholder="SPORT10 hoặc SPORT20"><button type="button" class="btn-ghost" id="applyPromo">Áp dụng</button></div>
+              <p class="form-msg" id="bkPromoStatus" role="status"></p>
+            </div>
+            <button class="btn-confirm" type="submit">
+              Tiếp tục thanh toán <svg class="ic"><use href="#ic-arrow-right"/></svg>
+            </button>
+          </form>
+        </aside>
+      </div>
+    </main>
+  </section>
+
+  <!-- TRANG SÂN ĐÃ ĐẶT / LỊCH SỬ -->
+  <section id="view-orders" hidden>
+    <main class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="myTitle"></h2>
+          <p class="s5" id="mySub"></p>
+        </div>
+        <div class="result-info" id="myInfo"></div>
+      </div>
+      <div class="tabs customer-tabs" id="orderTabs"><button type="button" class="active" data-order-tab="booked">Sắp tới</button><button type="button" data-order-tab="history">Lịch sử</button></div>
+      <div id="myList"></div>
+    </main>
+  </section>
+
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <div class="modal" id="mdAuth" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <div class="tabs">
+        <button type="button" class="tab on" data-tab="login">Đăng nhập</button>
+        <button type="button" class="tab" data-tab="register">Đăng ký</button>
+      </div>
+      <form id="formLogin" novalidate>
+        <h2>Chào mừng trở lại</h2>
+        <p class="sub">Đăng nhập để hoàn tất đặt sân và quản lý lịch của bạn.</p>
+        <div class="field">
+          <label for="lgId">Email hoặc số điện thoại</label>
+          <div class="input"><input id="lgId" type="text" placeholder="demo@sportcourt.vn"></div>
+          <em class="err"></em>
+        </div>
+        <div class="field">
+          <label for="lgPw">Mật khẩu</label>
+          <div class="input">
+            <input id="lgPw" type="password" placeholder="Nhập mật khẩu">
+            <button type="button" class="eye" data-eye="lgPw" aria-label="Hiện mật khẩu"><svg class="ic"><use href="#ic-eye"/></svg></button>
+          </div>
+          <em class="err"></em>
+        </div>
+        <div class="form-msg" id="msgLogin"></div>
+        <button class="btn-primary" type="submit">Đăng nhập</button>
+        <div class="demo-box">Tài khoản dùng thử: <b>demo@sportcourt.vn</b> / <b>123456</b></div>
+      </form>
+
+      <form id="formRegister" novalidate hidden>
+        <h2>Tạo tài khoản mới</h2>
+        <p class="sub">Chỉ mất 30 giây để lưu lịch đặt sân.</p>
+        <div class="field">
+          <label for="rgName">Họ và tên</label>
+          <div class="input"><input id="rgName" type="text" placeholder="Nguyễn Văn A"></div>
+          <em class="err"></em>
+        </div>
+        <div class="field">
+          <label for="rgId">Email hoặc số điện thoại</label>
+          <div class="input"><input id="rgId" type="text" placeholder="Nhập email hoặc số điện thoại"></div>
+          <em class="err"></em>
+        </div>
+        <div class="field">
+          <label for="rgPw">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <div class="input">
+            <input id="rgPw" type="password" placeholder="Nhập mật khẩu">
+            <button type="button" class="eye" data-eye="rgPw" aria-label="Hiện mật khẩu"><svg class="ic"><use href="#ic-eye"/></svg></button>
+          </div>
+          <em class="err"></em>
+        </div>
+        <div class="form-msg" id="msgRegister"></div>
+        <button class="btn-primary" type="submit">Đăng ký</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL HỒ SƠ CÁ NHÂN -->
+  <div class="modal" id="mdProfile" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2>Hồ sơ cá nhân</h2>
+      <p class="sub">Thông tin này giúp điền nhanh khi đặt sân và nhận hoàn tiền.</p>
+      <form id="formProfile" novalidate>
+        <div class="field"><label for="pfName">Họ và tên</label><div class="input"><input id="pfName" type="text"></div><em class="err"></em></div>
+        <div class="field"><label for="pfPhone">Số điện thoại</label><div class="input"><input id="pfPhone" type="tel"></div><em class="err"></em></div>
+        <div class="field"><label for="pfEmail">Email</label><div class="input"><input id="pfEmail" type="email"></div><em class="err"></em></div>
+        <div class="field"><label for="pfBank">Tên ngân hàng (nhận hoàn tiền)</label><div class="input"><input id="pfBank" type="text" placeholder="VD: Vietcombank, MB Bank"></div><em class="err"></em></div>
+        <div class="field"><label for="pfAcc">Số tài khoản (STK)</label><div class="input"><input id="pfAcc" type="text" inputmode="numeric" placeholder="6–19 chữ số"></div><em class="err"></em></div>
+        <div class="btn-row"><button type="button" class="btn-ghost" data-close>Hủy</button><button class="btn-primary" type="submit">Lưu thay đổi</button></div>
+      </form>
+      <div id="pfPreview" class="profile-preview" hidden>
+        <div><small>Họ và tên</small><b id="pfViewName"></b></div>
+        <div><small>Số điện thoại</small><b id="pfViewPhone"></b></div>
+        <div><small>Email</small><b id="pfViewEmail"></b></div>
+        <div><small>Ngân hàng</small><b id="pfViewBank"></b></div>
+        <div><small>Số tài khoản</small><b id="pfViewAcc"></b></div>
+        <button type="button" class="btn-primary" id="profileEdit">Chỉnh sửa thông tin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU -->
+  <div class="modal" id="mdPassword" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2>Đổi mật khẩu</h2>
+      <p class="sub">Mật khẩu mới cần tối thiểu 6 ký tự.</p>
+      <form id="formPassword" novalidate>
+        <div class="field"><label for="pwOld">Mật khẩu hiện tại</label><div class="input"><input id="pwOld" type="password"></div><em class="err"></em></div>
+        <div class="field"><label for="pwNew">Mật khẩu mới</label><div class="input"><input id="pwNew" type="password"></div><em class="err"></em></div>
+        <div class="field"><label for="pwNew2">Nhập lại mật khẩu mới</label><div class="input"><input id="pwNew2" type="password"></div><em class="err"></em></div>
+        <div class="btn-row"><button type="button" class="btn-ghost" data-close>Hủy</button><button class="btn-primary" type="submit">Cập nhật</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL THANH TOÁN -->
+  <div class="modal" id="mdPay" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2>Thanh toán đặt sân</h2>
+      <p class="sub">Quét mã QR hoặc chuyển khoản để giữ sân ngay lập tức.</p>
+      <div class="pay-owner">
+        <div class="pay-avt" id="payAvt"></div>
+        <div><small class="s2">Chủ sân</small><br><b id="payOwner"></b></div>
+      </div>
+      <fieldset class="pay-methods">
+        <legend>Phương thức thanh toán</legend>
+        <label><input type="radio" name="payMethod" id="payMethodVietqr" value="VietQR" checked> VietQR</label>
+        <label><input type="radio" name="payMethod" id="payMethodOnsite" value="Thanh toán tại sân"> Thanh toán tại sân</label>
+        <label><input type="radio" name="payMethod" value="Ví MoMo"> Ví MoMo (đang bảo trì)</label>
+      </fieldset>
+      <div class="pay-qr"><img id="payQr" alt="Mã QR thanh toán"></div>
+      <div class="pay-rows">
+        <div class="pay-row"><span>Sân</span><b id="payCourt"></b></div>
+        <div class="pay-row"><span>Ngân hàng</span><b id="payBank"></b></div>
+        <div class="pay-row"><span>Số tài khoản</span><div><b id="payAcc"></b><button type="button" class="cp" data-copy="payAcc">Sao chép</button></div></div>
+        <div class="pay-row"><span>Nội dung CK</span><div><b id="payNote"></b><button type="button" class="cp" data-copy="payNote">Sao chép</button></div></div>
+        <div class="pay-row"><span>Đồ uống kèm</span><b id="payDrinks">—</b></div>
+        <div class="pay-row"><span>Giảm giá</span><b id="payDiscount">—</b></div>
+        <div class="pay-row total"><span>Tổng thanh toán</span><b id="payAmount"></b></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" data-close>Quay lại</button>
+        <button type="button" class="btn-primary" id="payDone">Tôi đã thanh toán</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mdOrderDetail" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2>Chi tiết đơn đặt sân</h2>
+      <div id="orderDetailBody"></div>
+      <div class="btn-row" id="orderDetailActions"></div>
+    </div>
+  </div>
+
+  <!-- MODAL HỦY ĐẶT SÂN -->
+  <div class="modal" id="mdCancel" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2>Xác nhận hủy đặt sân</h2>
+      <p class="sub" id="cancelTxt"></p>
+      <div class="warn"><svg class="ic"><use href="#ic-alert"/></svg><span>Lưu ý: Hủy sân sẽ hoàn lại 50% tổng tiền về tài khoản ngân hàng của bạn.</span></div>
+      <div class="pay-rows">
+        <div class="pay-row"><span>Ngân hàng nhận hoàn</span><b id="cancelBank"></b></div>
+        <div class="pay-row"><span>Số tài khoản</span><b id="cancelAcc"></b></div>
+        <div class="pay-row total"><span>Số tiền hoàn (50%)</span><b id="cancelRefund"></b></div>
+      </div>
+      <div class="form-msg error show" id="cancelNoBank" hidden>Bạn chưa cập nhật STK ngân hàng. <a href="#" id="cancelToProfile">Cập nhật ngay</a></div>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" data-close>Giữ lại lịch</button>
+        <button type="button" class="btn-danger" id="cancelYes">Xác nhận hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐÁNH GIÁ -->
+  <div class="modal" id="mdReview" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2>Đánh giá sân</h2>
+      <p class="sub" id="rvName"></p>
+      <form id="formReview" novalidate>
+        <div class="stars" id="rvStars">
+          <button type="button" class="star" data-s="1">★</button>
+          <button type="button" class="star" data-s="2">★</button>
+          <button type="button" class="star" data-s="3">★</button>
+          <button type="button" class="star" data-s="4">★</button>
+          <button type="button" class="star" data-s="5">★</button>
+        </div>
+
+        <div class="field">
+          <label for="rvComment">Nhận xét của bạn</label>
+          <div class="input ta"><textarea id="rvComment" placeholder="Mặt sân, ánh sáng, thái độ phục vụ..."></textarea></div>
+        </div>
+        <div class="form-msg" id="msgReview"></div>
+        <div class="btn-row"><button type="button" class="btn-ghost" data-close>Hủy</button><button class="btn-primary" type="submit">Gửi đánh giá</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="postEditor" hidden><div class="modal-box" role="dialog" aria-modal="true">
+    <button type="button" class="modal-x" data-close aria-label="Đóng">×</button><h2 id="postEditorTitle">Tạo bài đăng</h2>
+    <form id="postForm"><label for="postKind">Loại bài</label><select id="postKind"><option value="community">Cộng đồng</option><option value="news">Tin tức</option></select>
+      <label for="postTitle">Tiêu đề</label><input id="postTitle" required><label for="postContent">Nội dung</label><textarea id="postContent" rows="5" required></textarea><p class="err" id="postError"></p><button class="btn-primary">Lưu bài</button></form>
+  </div></div>
+  <div class="modal" id="postReader" hidden><div class="modal-box" role="dialog" aria-modal="true">
+    <button type="button" class="modal-x" data-close aria-label="Đóng">×</button><h2 id="readerTitle"></h2><p class="s5" id="readerMeta"></p><div id="readerContent"></div>
+  </div></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/khach.js"></script>
+</body>
+</html>

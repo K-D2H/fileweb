@@ -1,0 +1,67 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#f8fafc;color:#1e293b;font-size:14.5px;line-height:1.55;min-height:100vh}
+.form{padding:40px 36px}
+h2{font-size:21px;font-weight:800;margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+input{width:100%;height:44px;border:1.5px solid #dbe4f0;border-radius:9px;padding:0 12px;font:inherit;margin-bottom:14px;color:inherit}
+input:focus{outline:none;border-color:#1e40af;box-shadow:0 0 0 3px rgba(30,64,175,.12)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #d95d1e;outline-offset:2px}
+.pw{position:relative}.pw input{padding-right:64px}
+.pw button{position:absolute;right:6px;top:7px;height:30px;padding:0 8px;border:0;background:none;color:#475569;font-size:12.5px;font-weight:600}
+.err{color:#b91c1c;font-size:13px;margin-bottom:10px;min-height:20px}
+.go{width:100%;height:46px;border:0;border-radius:10px;background:#1e40af;color:#fff;font-weight:700}
+.go:hover{background:#1e3a8a}
+.demo{margin-top:22px;border-top:1px solid #dbe4f0;padding-top:16px}
+.demo p{font-size:13px;color:#475569;margin-bottom:8px}
+.demo button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#f8fafc;border:1px solid #dbe4f0;border-radius:9px;padding:8px 12px;margin-bottom:8px}
+.demo button:hover{border-color:#1e40af;background:#eff6ff}
+.demo small{display:block;color:#475569;font-size:12px;overflow-wrap:anywhere}
+.demo em{font-style:normal;color:#b84a14;font-weight:700;font-size:12.5px;white-space:nowrap}
+.guest{display:block;text-align:center;margin-top:8px;color:#1e40af;font-weight:600;font-size:13.5px}
+/* === BO SUNG THEO FLOWCHART === */
+body{display:block;padding:0;background:#f8fafc}
+.portal-nav{height:72px;display:flex;align-items:center;gap:32px;padding:0 max(24px,calc((100% - 1180px)/2));background:#fff;border-bottom:1px solid #dbe4f0}
+.portal-logo{font-size:20px;font-weight:800;font-style:italic;color:#1e40af;text-decoration:none}
+.portal-nav nav{display:flex;gap:26px;margin-left:auto}
+.portal-nav nav a,.portal-actions a{color:#334155;text-decoration:none;font-weight:600}
+.portal-nav nav a.active{color:#1e40af;border-bottom:2px solid #1e40af;padding-bottom:5px}
+.portal-actions{display:flex;align-items:center;gap:18px}
+.portal-actions .portal-register{padding:10px 16px;border-radius:9px;background:#1e40af;color:#fff}
+.portal-actions a.active{color:#fff;background:#1e3a8a}
+.portal-main{display:block;width:auto;max-width:1180px;margin:0 auto;padding:36px 24px}
+.portal-view{display:none;min-height:calc(100vh - 144px)}
+.portal-view.active{display:flex}
+.portal-intro{align-items:center;gap:48px}
+.portal-copy{flex:1}
+.portal-tag{display:inline-block;color:#b84a14;font-size:12px;font-weight:800;letter-spacing:.1em;margin-bottom:14px}
+.portal-copy h1,.portal-story h1,.portal-contact h1,.portal-auth-copy h1{font-size:clamp(34px,5vw,56px);line-height:1.12;color:#172554;margin:0 0 16px}
+.portal-copy>p,.portal-story>p,.portal-auth-copy p,.portal-contact p{color:#475569;font-size:16px;max-width:620px}
+.portal-cta{display:flex;align-items:center;gap:14px;margin:26px 0}
+.portal-cta .go,.portal-story>.go{width:auto;height:auto;padding:13px 20px;text-decoration:none}
+.portal-secondary{color:#1e40af;font-weight:700;text-decoration:none}
+.portal-benefits,.portal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.portal-benefits article,.portal-stats article{padding:16px;border:1px solid #dbe4f0;border-radius:12px;background:#fff}
+.portal-benefits b,.portal-benefits span,.portal-stats b,.portal-stats span{display:block}
+.portal-benefits span,.portal-stats span{font-size:12px;color:#64748b;margin-top:6px}
+.portal-art{flex:0 1 420px;min-height:340px;border-radius:28px;background:linear-gradient(145deg,#1e3a8a,#1e40af 58%,#d95d1e);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;position:relative;overflow:hidden}
+.portal-art b{font-size:25px}.portal-art span{font-size:12px;letter-spacing:.2em}
+.court-lines{position:absolute;inset:30px;border:2px solid rgba(255,255,255,.8);border-radius:8px}
+.court-lines:before,.court-lines:after{content:"";position:absolute;background:rgba(255,255,255,.8)}
+.court-lines:before{width:2px;top:0;bottom:0;left:50%}.court-lines:after{height:2px;left:0;right:0;top:50%}
+.portal-story{display:none;padding:50px 5%;max-width:900px;margin:auto}
+.portal-story.active{display:block}
+.portal-story .go{display:inline-block;margin-top:24px}
+.portal-contact,.portal-auth,.portal-register-view{align-items:center;justify-content:center;gap:56px}
+.portal-contact>div,.portal-auth-copy{flex:1}
+.portal-contact form,.portal-auth .form,.portal-register-view .form{width:min(100%,460px);padding:30px;background:#fff;border:1px solid #dbe4f0;border-radius:18px;box-shadow:0 10px 28px rgba(15,23,42,.08)}
+.portal-contact form h2{margin-bottom:20px}
+.portal-contact textarea{width:100%;border:1.5px solid #dbe4f0;border-radius:9px;padding:10px;font:inherit;resize:vertical;margin-bottom:12px}
+.portal-contact textarea:focus,.portal-contact input:focus,.portal-register-view input:focus,.portal-register-view select:focus{outline:none;border-color:#1e40af;box-shadow:0 0 0 3px rgba(30,64,175,.12)}
+.portal-register-view select{width:100%;height:44px;border:1.5px solid #dbe4f0;border-radius:9px;padding:0 12px;font:inherit;margin-bottom:14px;background:#fff;color:inherit}
+.portal-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);padding:12px 18px;border-radius:10px;background:#172554;color:#fff;opacity:0;pointer-events:none;transition:.2s}
+.portal-toast.show{opacity:1;transform:translate(-50%,0)}
+.form-msg{min-height:20px;color:#15803d;font-size:13px}
+.form-msg.error{color:#b91c1c}
+@media(max-width:850px){.portal-nav{gap:12px;padding:0 16px}.portal-nav nav{gap:12px}.portal-intro,.portal-contact,.portal-auth,.portal-register-view{flex-direction:column;align-items:stretch}.portal-art{flex-basis:auto;min-height:240px}.portal-benefits,.portal-stats{grid-template-columns:1fr}.portal-auth-copy{padding:12px}.portal-contact form,.portal-auth .form,.portal-register-view .form{width:100%}}
+@media(max-width:560px){.portal-nav{height:auto;min-height:64px;flex-wrap:wrap;padding:12px 16px}.portal-nav nav{order:3;width:100%;justify-content:space-between}.portal-actions{margin-left:auto;gap:10px}.portal-actions .portal-register{padding:8px 10px}.portal-main{padding:22px 16px}}

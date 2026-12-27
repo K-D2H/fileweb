@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPORT.COURT - Đặt sân thể thao</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<link rel="stylesheet" href="css/dang-nhap.css">
+</head>
+<body>
+<header class="portal-nav">
+  <a class="portal-logo" href="#intro">SPORT.COURT</a>
+  <nav aria-label="Điều hướng chính">
+    <a href="#intro">Giới thiệu</a>
+    <a href="#about">Về chúng tôi</a>
+    <a href="#contact">Liên hệ</a>
+  </nav>
+  <div class="portal-actions">
+    <a href="#login">Đăng nhập</a>
+    <a class="portal-register" href="#register">Đăng ký</a>
+  </div>
+</header>
+<main class="portal-main">
+  <section class="portal-view portal-intro" id="intro">
+    <div class="portal-copy">
+      <span class="portal-tag">SPORT.COURT · KẾT NỐI THỂ THAO</span>
+      <h1>Tìm sân phù hợp.<br>Đặt lịch dễ dàng.</h1>
+      <p>Khám phá sân thể thao, xem khung giờ trống và quản lý lịch đặt trên cùng một nền tảng.</p>
+      <div class="portal-cta"><a class="go" href="#login">Tìm &amp; đặt sân ngay</a><a class="portal-secondary" href="#register" data-preselect-role="owner">Dành cho chủ sân</a></div>
+      <div class="portal-benefits">
+        <article><b>Đặt sân nhanh</b><span>Chọn sân và khung giờ trong vài bước.</span></article>
+        <article><b>Lịch trống trực quan</b><span>Kiểm tra tình trạng giờ chơi trước khi đặt.</span></article>
+        <article><b>Quản lý dễ dàng</b><span>Công cụ vận hành dành cho chủ sân.</span></article>
+      </div>
+    </div>
+    <div class="portal-art" aria-hidden="true"><div class="court-lines"></div><b>CHƠI HẾT MÌNH</b><span>SPORT.COURT</span></div>
+  </section>
+  <section class="portal-view portal-story" id="about">
+    <span class="portal-tag">CÂU CHUYỆN CỦA CHÚNG TÔI</span>
+    <h1>Đưa mọi người đến gần sân chơi hơn</h1>
+    <p>SPORT.COURT được xây dựng để việc tìm và đặt sân thể thao trở nên thuận tiện hơn, đồng thời giúp chủ sân quản lý lịch hoạt động rõ ràng.</p>
+    <div class="portal-stats"><article><b>Một nền tảng</b><span>Tìm sân và quản lý lịch đặt</span></article><article><b>Nhiều bộ môn</b><span>Bóng đá, cầu lông, Pickleball và hơn thế</span></article><article><b>Cộng đồng chung</b><span>Cùng kết nối qua thể thao</span></article></div>
+    <a class="go" href="#login">Khám phá sân</a>
+  </section>
+  <section class="portal-view portal-contact" id="contact">
+    <div><span class="portal-tag">LIÊN HỆ</span><h1>Chúng tôi sẵn sàng hỗ trợ</h1><p>Địa chỉ: Hà Nội, Việt Nam</p><p>Hotline: 0377 338 8006</p><p>Email: khodt@sportc.vn</p></div>
+    <form id="contactForm" novalidate>
+      <h2>Gửi lời nhắn</h2>
+      <label for="contactName">Họ tên</label><input id="contactName" autocomplete="name">
+      <label for="contactEmail">Email</label><input id="contactEmail" type="email" autocomplete="email">
+      <label for="contactMessage">Nội dung</label><textarea id="contactMessage" rows="4"></textarea>
+      <p class="form-msg" id="contactMsg" role="status"></p>
+      <button class="go" type="submit">Gửi liên hệ</button>
+    </form>
+  </section>
+  <section class="portal-view portal-auth" id="login">
+    <div class="portal-auth-copy"><span class="portal-tag">SPORT.COURT</span><h1>Chơi thể thao dễ dàng hơn</h1><p>Đăng nhập để tìm sân hoặc quản lý hoạt động sân của bạn.</p></div>
+    <div class="form">
+      <h2>Đăng nhập</h2>
+      <form id="f" novalidate>
+        <label for="id">Email hoặc số điện thoại</label><input id="id" autocomplete="username">
+        <label for="pw">Mật khẩu</label><div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="eye">Hiện</button></div>
+        <div class="err" id="err" role="alert"></div>
+        <button class="go" type="submit">Đăng nhập</button>
+      </form>
+      <div class="demo"><p>Tài khoản demo (bấm để đăng nhập nhanh)</p><div id="demos"></div></div>
+      <a class="guest" href="#register">Chưa có tài khoản? Đăng ký ngay</a>
+    </div>
+  </section>
+  <section class="portal-view portal-register-view" id="register">
+    <div class="portal-auth-copy"><span class="portal-tag">THAM GIA SPORT.COURT</span><h1>Tạo tài khoản của bạn</h1><p>Chọn vai trò phù hợp để bắt đầu sử dụng nền tảng.</p></div>
+    <div class="form">
+      <h2>Đăng ký</h2>
+      <form id="registerForm" novalidate>
+        <label for="regName">Họ tên</label><input id="regName" autocomplete="name">
+        <label for="regId">Email hoặc số điện thoại</label><input id="regId" autocomplete="username">
+        <label for="regPw">Mật khẩu (ít nhất 6 ký tự)</label><input id="regPw" type="password" autocomplete="new-password">
+        <label for="regRole">Vai trò</label><select id="regRole"><option value="customer">Khách đặt sân</option><option value="owner">Chủ sân</option></select>
+        <div class="err" id="regErr" role="alert"></div>
+        <button class="go" type="submit">Tạo tài khoản</button>
+      </form>
+      <a class="guest" href="#login">Đã có tài khoản? Đăng nhập</a>
+    </div>
+  </section>
+</main>
+<div class="portal-toast" id="portalToast" role="status" aria-live="polite"></div>
+<script src="js/dang-nhap.js"></script>
+</body>
+</html>
