@@ -163,17 +163,38 @@
     promoCode:String(b.promoCode || ''), discount:Number(b.discount) || 0
   })));
   function getPosts() {
+    const now = Date.now();
+    const isoAgo = days => new Date(now - days * 864e5).toISOString();
+    const seedPosts = [
+      { id:'news-1', kind:'news', title:'SPORT.COURT ra mắt nền tảng đặt sân', content:'Tìm sân, xem giờ trống và đặt lịch trên một nền tảng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:isoAgo(12) },
+      { id:'news-2', kind:'news', title:'Mẹo chọn khung giờ phù hợp', content:'Kiểm tra lịch trống và giá trước khi xác nhận đơn đặt.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:isoAgo(10) },
+      { id:'news-3', kind:'news', title:'Cùng xây dựng cộng đồng thể thao', content:'Chia sẻ tin tức và hoạt động thể thao với cộng đồng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:isoAgo(9) },
+      { id:'community-1', kind:'community', title:'Rủ đội chơi cầu lông cuối tuần', content:'Tìm thêm thành viên chơi giao lưu cuối tuần tại khu vực Cầu Giấy.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:isoAgo(8) },
+      { id:'community-2', kind:'community', title:'Chia sẻ kinh nghiệm Pickleball', content:'Chia sẻ mẹo tập luyện, chọn vợt và tìm sân chơi phù hợp cho người mới.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:isoAgo(7) },
+      { id:'community-user-1', kind:'community', title:'Tìm 2 bạn giao lưu bóng đá 7 người tối thứ 5', content:'Đội mình đá ở khu vực Mỹ Đình khung 19:00–20:30, trình độ phong trào vui vẻ, chia đều tiền sân.', authorId:'demo@sportcourt.vn', authorRole:'customer', authorName:'Nguyễn Hoàng Nam', createdAt:isoAgo(5) },
+      { id:'community-user-2', kind:'community', title:'Nhóm cầu lông sáng sớm mở thêm suất cố định', content:'Nhóm chơi đều đặn thứ 2–4–6 từ 06:00–07:30 tại sân Panda, phù hợp bạn đi làm gần Cầu Giấy.', authorId:'ngoc.tran@example.com', authorRole:'customer', authorName:'Trần Bảo Ngọc', createdAt:isoAgo(4) },
+      { id:'community-user-3', kind:'community', title:'Hội Pickleball Thủ Đức rủ kèo cuối tuần', content:'Chiều thứ 7 tuần này bên mình đặt sẵn 2 sân, mời anh chị em trình độ cơ bản – trung bình tham gia.', authorId:'minh.le@example.com', authorRole:'customer', authorName:'Lê Quốc Minh', createdAt:isoAgo(3) },
+      { id:'community-user-4', kind:'community', title:'Xin gợi ý sân bóng chuyền có mái che ở Hà Nội', content:'Đội mình đang tìm sân trong nhà hoặc có mái che tốt khu vực Thanh Xuân, Hà Đông để đá cố định hàng tuần.', authorId:'hoa.pham@example.com', authorRole:'customer', authorName:'Phạm Thu Hoa', createdAt:isoAgo(2) },
+      { id:'owner-post-1', kind:'news', title:'Ưu đãi 15% khung giờ sáng cho nhóm đặt cố định', content:'Áp dụng từ thứ 2 đến thứ 6 khung 06:00–11:00 khi đặt lịch cố định từ 4 tuần trở lên.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(6) },
+      { id:'owner-post-2', kind:'news', title:'Hoàn tất nâng cấp hệ thống đèn LED chống chói', content:'Cụm sân đã thay mới toàn bộ đèn LED 200W giúp tầm nhìn rõ hơn vào các khung giờ tối.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(5) },
+      { id:'owner-post-3', kind:'community', title:'Mở đăng ký giải giao lưu nội bộ tháng này', content:'Chủ sân tổ chức giải giao lưu 8 đội phong trào cuối tháng, giải thưởng và nước uống miễn phí cho đội tham dự.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(4) },
+      { id:'owner-post-4', kind:'news', title:'Thông báo bảo trì định kỳ sân số 2', content:'Sân số 2 tạm ngưng nhận đặt sáng Chủ nhật tuần này để kiểm tra mặt sân và vệ sinh lưới.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(3) },
+      { id:'owner-post-5', kind:'community', title:'Dịch vụ cho thuê vợt & bóng mới tại quầy lễ tân', content:'Khách chưa kịp chuẩn bị dụng cụ có thể thuê vợt Pickleball và cầu lông chất lượng tốt ngay tại quầy.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(2) },
+      { id:'owner-post-6', kind:'news', title:'Cập nhật bảng giá cuối tuần và ngày lễ', content:'Chủ sân đã đồng bộ bảng giá mới cho khung giờ vàng cuối tuần, quý khách xem trực tiếp trước khi đặt.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(1) }
+    ];
     let posts = read('sc_posts');
     if (!Array.isArray(posts)) {
-      const now = new Date().toISOString();
-      posts = [
-        { id:'news-1', kind:'news', title:'SPORT.COURT ra mắt nền tảng đặt sân', content:'Tìm sân, xem giờ trống và đặt lịch trên một nền tảng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-        { id:'news-2', kind:'news', title:'Mẹo chọn khung giờ phù hợp', content:'Kiểm tra lịch trống và giá trước khi xác nhận đơn đặt.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-        { id:'news-3', kind:'news', title:'Cùng xây dựng cộng đồng thể thao', content:'Chia sẻ tin tức và hoạt động thể thao với cộng đồng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-        { id:'community-1', kind:'community', title:'Rủ đội chơi cầu lông cuối tuần', content:'Tìm thêm thành viên chơi giao lưu cuối tuần.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:now },
-        { id:'community-2', kind:'community', title:'Chia sẻ kinh nghiệm Pickleball', content:'Chia sẻ mẹo tập luyện và tìm sân chơi phù hợp.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:now }
-      ];
+      posts = seedPosts;
       write('sc_posts', posts);
+      write('sc_posts_seed_v2', true);
+    } else if (!read('sc_posts_seed_v2')) {
+      const existingIds = new Set(posts.map(p => String(p.id)));
+      const missing = seedPosts.filter(p => !existingIds.has(String(p.id)));
+      if (missing.length) {
+        posts = [...missing, ...posts];
+        write('sc_posts', posts);
+      }
+      write('sc_posts_seed_v2', true);
     }
     return posts;
   }
@@ -185,14 +206,31 @@
   };
   const saveTickets = arr => write('sc_tickets', Array.isArray(arr) ? arr : []);
   function getNotifs() {
+    const now = Date.now();
+    const isoHrsAgo = h => new Date(now - h * 36e5).toISOString();
+    const seedNotifs = [
+      { id:'notif-1', role:'all', title:'Chào mừng đến SPORT.COURT', content:'Khám phá và đặt sân thể thao dễ dàng trên cùng một nền tảng.', date:isoHrsAgo(120), readBy:['chusan@sportcourt.vn'] },
+      { id:'notif-2', role:'customer', title:'Kiểm tra thông tin hồ sơ', content:'Cập nhật thông tin liên hệ để thuận tiện khi đặt sân.', date:isoHrsAgo(96), readBy:[] },
+      { id:'notif-3', role:'owner', title:'Quản lý lịch sân', content:'Cập nhật giờ hoạt động và lịch chặn để khách xem chính xác.', date:isoHrsAgo(72), readBy:[] },
+      { id:'notif-4', role:'owner', title:'Có 2 đơn đặt sân mới cuối tuần', content:'Hai khung giờ tối thứ 7 đã được khách xác nhận thanh toán qua VietQR. Vui lòng kiểm tra lịch sân.', date:isoHrsAgo(36), readBy:[] },
+      { id:'notif-5', role:'owner', title:'Báo cáo doanh thu tuần đã sẵn sàng', content:'Tổng hợp doanh thu và tỷ lệ lấp đầy sân tuần vừa qua đã được cập nhật trong mục Trang chủ.', date:isoHrsAgo(20), readBy:['chusan@sportcourt.vn'] },
+      { id:'notif-6', role:'all', title:'Lưu ý cập nhật giá ngày lễ', content:'Các sân có chính sách giá riêng cho dịp lễ vui lòng kiểm tra tab Ngày lễ trước khi mở lịch.', date:isoHrsAgo(12), readBy:['chusan@sportcourt.vn'] },
+      { id:'notif-7', role:'owner', title:'Nhắc lịch bảo trì sân định kỳ', content:'Bạn có lịch kiểm tra đèn chiếu sáng và mặt sân dự kiến vào cuối tuần này.', date:isoHrsAgo(5), readBy:[] },
+      { id:'notif-8', role:'owner', title:'Yêu cầu rút tiền demo đã hoàn tất', content:'Giao dịch rút tiền thử nghiệm gần nhất của bạn đã được chuyển sang trạng thái hoàn tất.', date:isoHrsAgo(2), readBy:['chusan@sportcourt.vn'] }
+    ];
     let items = read('sc_notifs');
     if (!Array.isArray(items)) {
-      items = [
-        { id:'notif-1', role:'all', title:'Chào mừng đến SPORT.COURT', content:'Khám phá và đặt sân thể thao dễ dàng.', date:new Date().toISOString(), readBy:[] },
-        { id:'notif-2', role:'customer', title:'Kiểm tra thông tin hồ sơ', content:'Cập nhật thông tin liên hệ để thuận tiện khi đặt sân.', date:new Date().toISOString(), readBy:[] },
-        { id:'notif-3', role:'owner', title:'Quản lý lịch sân', content:'Cập nhật giờ hoạt động và lịch chặn để khách xem chính xác.', date:new Date().toISOString(), readBy:[] }
-      ];
+      items = seedNotifs;
       write('sc_notifs', items);
+      write('sc_notifs_seed_v2', true);
+    } else if (!read('sc_notifs_seed_v2')) {
+      const existingIds = new Set(items.map(n => String(n.id)));
+      const missing = seedNotifs.filter(n => !existingIds.has(String(n.id)));
+      if (missing.length) {
+        items = [...missing, ...items];
+        write('sc_notifs', items);
+      }
+      write('sc_notifs_seed_v2', true);
     }
     return items;
   }

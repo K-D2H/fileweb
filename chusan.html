@@ -361,22 +361,24 @@
       </section>
 
       <section class="view" id="view-posts">
-        <div class="set-head"><div><h1 class="title">Quản lý bài đăng</h1><p class="subtitle">Bài viết được chia sẻ với khách hàng.</p></div><button class="btn primary" id="ownerPostCreate" type="button">Tạo bài đăng</button></div>
+        <div class="set-head"><div><h1 class="title">Quản lý bài đăng</h1><p class="subtitle">Bài viết của bạn được chia sẻ với khách hàng.</p></div><button class="btn primary" id="ownerPostCreate" type="button">Tạo bài đăng</button></div>
         <div class="owner-post-controls">
-          <div class="owner-tabs" id="ownerPostTabs"><button class="active" type="button" data-post-tab="mine">Bài của tôi</button><button type="button" data-post-tab="all">Tất cả tin &amp; cộng đồng</button></div>
-          <div class="owner-filter-row"><input id="ownerPostSearch" type="search" placeholder="Tìm tiêu đề, nội dung, tác giả..."><select class="sel" id="ownerPostKindFilter"><option value="">Tất cả</option><option value="news">Tin tức</option><option value="community">Cộng đồng</option></select></div>
+          <div class="owner-filter-row"><input id="ownerPostSearch" type="search" placeholder="Tìm tiêu đề, nội dung..."><select class="sel" id="ownerPostKindFilter"><option value="">Tất cả</option><option value="news">Tin tức</option><option value="community">Cộng đồng</option></select></div>
         </div>
         <div id="ownerPosts" class="owner-list"></div>
+        <div id="ownerPostsPager" class="owner-pager" aria-label="Phân trang bài đăng"></div>
       </section>
       <section class="view" id="view-news">
-        <h1 class="title">Tin tức SPORT.COURT</h1>
-        <div class="owner-filter-row"><input id="ownerNewsSearch" type="search" placeholder="Tìm tin tức..."><select class="sel" id="ownerNewsSource"><option value="">Tất cả</option><option value="system">Hệ thống SPORT.COURT</option><option value="owner">Chủ sân đăng</option></select></div>
-        <div id="ownerNews" class="owner-list"></div>
+        <div class="set-head"><div><h1 class="title">Tin tức SPORT.COURT</h1><p class="subtitle">Tổng hợp bài viết từ hệ thống, cộng đồng và tin tức mới nhất.</p></div></div>
+        <div class="owner-filter-row"><input id="ownerNewsSearch" type="search" placeholder="Tìm tin tức, cộng đồng, tác giả..."><select class="sel" id="ownerNewsSource"><option value="">Tất cả</option><option value="system">Hệ thống</option><option value="owner">Chủ sân</option><option value="community">Cộng đồng</option><option value="news">Tin tức</option></select></div>
+        <div id="ownerNews" class="owner-hero-list"></div>
+        <div id="ownerNewsPager" class="owner-pager" aria-label="Phân trang tin tức"></div>
       </section>
       <section class="view" id="view-notifs">
         <div class="set-head"><div><h1 class="title">Trung tâm thông báo</h1><p class="subtitle">Thông báo dành cho chủ sân và thông báo chung.</p></div><button class="btn" id="ownerMarkRead" type="button">Đánh dấu đã đọc</button></div>
         <div class="owner-tabs" id="ownerNotifFilters"><button class="active" type="button" data-notif-filter="all">Tất cả</button><button type="button" data-notif-filter="unread">Chưa đọc</button></div>
-        <div id="ownerNotifs" class="owner-list"></div>
+        <div id="ownerNotifs" class="owner-hero-list"></div>
+        <div id="ownerNotifsPager" class="owner-pager" aria-label="Phân trang thông báo"></div>
       </section>
 
     </main>
