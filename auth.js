@@ -211,31 +211,33 @@
       { id:'owner-post-6', kind:'news', title:'Cập nhật bảng giá cuối tuần và ngày lễ', content:'Chủ sân đã đồng bộ bảng giá mới cho khung giờ vàng cuối tuần, quý khách xem trực tiếp trước khi đặt.', authorId:'chusan@sportcourt.vn', authorRole:'owner', authorName:'Chủ sân demo', createdAt:isoAgo(1) }
     ];
     let posts = read('sc_posts');
-    const now = new Date().toISOString();
+    const nowIso = new Date().toISOString();
     const defaultPosts = [
-      { id:'news-1', kind:'news', sport:'pickleball', tags:['Sự kiện','Hà Nội'], title:'Giải Pickleball Mở Rộng Mỹ Đình 2026', content:'Quy tụ hơn 64 cặp VĐV phong trào tại cụm sân Pickleball FLC với nhiều phần quà hấp dẫn và bảng đấu chia trình rõ ràng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-2', kind:'news', sport:'caulong', tags:['Mẹo chơi','Hướng dẫn'], title:'Kinh nghiệm chọn khung giờ cầu lông tiết kiệm', content:'Khung 11h–14h ngày thường có mức giá ưu đãi nhất, phù hợp nhóm bạn tập luyện định kỳ hoặc đánh đôi nâng cao.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-3', kind:'news', sport:'bongda', tags:['Giải đấu','TP.HCM'], title:'Khởi tranh cúp Bóng Đá 7 người Thủ Đức', content:'Đăng ký đội tham gia giải giao lưu cuối tuần tại sân cỏ nhân tạo đạt chuẩn, đèn LED chống chói và trọng tài chuyên nghiệp.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-4', kind:'news', sport:'bongchuyen', tags:['Cộng đồng','Đà Nẵng'], title:'Giao lưu Bóng Chuyền tối thứ 7 tại Sơn Trà', content:'Sân bóng chuyền thảm tiêu chuẩn mở buổi đánh mở rộng cho người mới và trung cấp, có sẵn bóng và áo bib tại quầy.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-5', kind:'news', sport:'pickleball', tags:['Ưu đãi','Cố định'], title:'Giảm 20% gói đặt sân Pickleball cố định', content:'Khách đặt lịch lặp lại theo tuần nhận ngay ưu đãi giá cố định thấp hơn vãng lai cùng quyền ưu tiên chọn sân đẹp.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-6', kind:'news', sport:'caulong', tags:['Thiết bị','Đánh giá'], title:'Top 3 mặt sân cầu lông thảm êm tại Cầu Giấy', content:'Tổng hợp đánh giá thực tế về độ bám sân, ánh sáng LED và tiện ích gửi xe tại khu vực Cầu Giấy.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-7', kind:'news', sport:'bongda', tags:['Mẹo chơi','An toàn'], title:'Checklist khởi động trước trận bóng đá buổi tối', content:'5 bài giãn cơ nhanh giúp hạn chế chấn thương và duy trì thể lực tốt trong suốt 60 phút thi đấu.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'news-8', kind:'news', sport:'bongchuyen', tags:['Tin tức','Sân mới'], title:'Khai trương cụm sân Bóng Chuyền Mỹ Đình mới', content:'4 sân mới lót thảm chống trượt, có mái che thoáng mát và quầy nước điện giải phục vụ tại chỗ.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-      { id:'community-1', kind:'community', sport:'caulong', tags:['Tìm đội','Hà Nội'], title:'Rủ đội chơi cầu lông cuối tuần', content:'Tìm thêm thành viên chơi giao lưu cuối tuần.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:now },
-      { id:'community-2', kind:'community', sport:'pickleball', tags:['Chia sẻ','Kinh nghiệm'], title:'Chia sẻ kinh nghiệm Pickleball', content:'Chia sẻ mẹo tập luyện và tìm sân chơi phù hợp.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:now }
+      { id:'news-1', kind:'news', sport:'pickleball', tags:['Sự kiện','Hà Nội'], title:'Giải Pickleball Mở Rộng Mỹ Đình 2026', content:'Quy tụ hơn 64 cặp VĐV phong trào tại cụm sân Pickleball FLC với nhiều phần quà hấp dẫn và bảng đấu chia trình rõ ràng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-2', kind:'news', sport:'caulong', tags:['Mẹo chơi','Hướng dẫn'], title:'Kinh nghiệm chọn khung giờ cầu lông tiết kiệm', content:'Khung 11h–14h ngày thường có mức giá ưu đãi nhất, phù hợp nhóm bạn tập luyện định kỳ hoặc đánh đôi nâng cao.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-3', kind:'news', sport:'bongda', tags:['Giải đấu','TP.HCM'], title:'Khởi tranh cúp Bóng Đá 7 người Thủ Đức', content:'Đăng ký đội tham gia giải giao lưu cuối tuần tại sân cỏ nhân tạo đạt chuẩn, đèn LED chống chói và trọng tài chuyên nghiệp.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-4', kind:'news', sport:'bongchuyen', tags:['Cộng đồng','Đà Nẵng'], title:'Giao lưu Bóng Chuyền tối thứ 7 tại Sơn Trà', content:'Sân bóng chuyền thảm tiêu chuẩn mở buổi đánh mở rộng cho người mới và trung cấp, có sẵn bóng và áo bib tại quầy.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-5', kind:'news', sport:'pickleball', tags:['Ưu đãi','Cố định'], title:'Giảm 20% gói đặt sân Pickleball cố định', content:'Khách đặt lịch lặp lại theo tuần nhận ngay ưu đãi giá cố định thấp hơn vãng lai cùng quyền ưu tiên chọn sân đẹp.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-6', kind:'news', sport:'caulong', tags:['Thiết bị','Đánh giá'], title:'Top 3 mặt sân cầu lông thảm êm tại Cầu Giấy', content:'Tổng hợp đánh giá thực tế về độ bám sân, ánh sáng LED và tiện ích gửi xe tại khu vực Cầu Giấy.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-7', kind:'news', sport:'bongda', tags:['Mẹo chơi','An toàn'], title:'Checklist khởi động trước trận bóng đá buổi tối', content:'5 bài giãn cơ nhanh giúp hạn chế chấn thương và duy trì thể lực tốt trong suốt 60 phút thi đấu.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'news-8', kind:'news', sport:'bongchuyen', tags:['Tin tức','Sân mới'], title:'Khai trương cụm sân Bóng Chuyền Mỹ Đình mới', content:'4 sân mới lót thảm chống trượt, có mái che thoáng mát và quầy nước điện giải phục vụ tại chỗ.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:nowIso },
+      { id:'community-1', kind:'community', sport:'caulong', tags:['Tìm đội','Hà Nội'], title:'Rủ đội chơi cầu lông cuối tuần', content:'Tìm thêm thành viên chơi giao lưu cuối tuần.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:nowIso },
+      { id:'community-2', kind:'community', sport:'pickleball', tags:['Chia sẻ','Kinh nghiệm'], title:'Chia sẻ kinh nghiệm Pickleball', content:'Chia sẻ mẹo tập luyện và tìm sân chơi phù hợp.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:nowIso }
     ];
-    if (!Array.isArray(posts)) {
-      const now = new Date().toISOString();
-      posts = [
-        { id:'news-1', kind:'news', title:'SPORT.COURT ra mắt nền tảng đặt sân', content:'Tìm sân, xem giờ trống và đặt lịch trên một nền tảng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-        { id:'news-2', kind:'news', title:'Mẹo chọn khung giờ phù hợp', content:'Kiểm tra lịch trống và giá trước khi xác nhận đơn đặt.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-        { id:'news-3', kind:'news', title:'Cùng xây dựng cộng đồng thể thao', content:'Chia sẻ tin tức và hoạt động thể thao với cộng đồng.', authorId:'sportcourt', authorRole:'system', authorName:'SPORT.COURT', createdAt:now },
-        { id:'community-1', kind:'community', title:'Rủ đội chơi cầu lông cuối tuần', content:'Tìm thêm thành viên chơi giao lưu cuối tuần.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:now },
-        { id:'community-2', kind:'community', title:'Chia sẻ kinh nghiệm Pickleball', content:'Chia sẻ mẹo tập luyện và tìm sân chơi phù hợp.', authorId:'sportcourt', authorRole:'customer', authorName:'Cộng đồng SPORT.COURT', createdAt:now }
-      ];
-      write('sc_posts', posts);
-    }
     let changed = false;
+    if (!Array.isArray(posts)) {
+      posts = seedPosts;
+      changed = true;
+      write('sc_posts_seed_v2', true);
+    } else if (!read('sc_posts_seed_v2')) {
+      const existingIds = new Set(posts.map(p => String(p.id)));
+      const missing = seedPosts.filter(p => !existingIds.has(String(p.id)));
+      if (missing.length) {
+        posts = [...missing, ...posts];
+        changed = true;
+      }
+      write('sc_posts_seed_v2', true);
+    }
     const byId = new Map(posts.map(p => [String(p && p.id), p]));
     defaultPosts.forEach(def => {
       const existing = byId.get(def.id);
