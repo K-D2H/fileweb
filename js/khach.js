@@ -37,7 +37,7 @@
       const e = f.querySelector('.err'); if (e) e.textContent = msg || '';
     }
 
-    /* ============ DỮ LIỆU 32 SÂN (4 TRANG x 8 SÂN) ============ */
+    /* ============ DỮ LIỆU SÂN ĐA DẠNG ============ */
     const TYPES = { bongda: 'Bóng đá', bongchuyen: 'Bóng chuyền', caulong: 'Cầu lông', pickleball: 'Pickleball' };
     const TYPE_IC = { bongda: 'ic-sport', bongchuyen: 'ic-sport', caulong: 'ic-racket', pickleball: 'ic-racket' };
     const AMENITY_POOL = [
@@ -67,7 +67,7 @@
       price: [{ v: 'lt100', t: 'Dưới 100.000đ' }, { v: '100-300', t: '100.000đ – 300.000đ' }, { v: 'gt300', t: 'Trên 300.000đ' }]
     };
     const DEFAULT_LBL = { type: 'Môn thể thao', rating: 'Đánh giá', price: 'Mức giá', area: 'Khu vực' };
-    const state = { type: '', rating: '', price: '', province: '', ward: '', q: '', hours: '', sort: 'popular', page: 1 };
+    const state = { type: '', rating: '', price: '', province: '', ward: '', q: '', hours: '', recurringOnly: false, sort: 'popular', page: 1 };
     const PER_PAGE = 8;
 
     function art(type) {
@@ -80,12 +80,21 @@
 
     /* ============ ĐIỀU HƯỚNG & ĐĂNG NHẬP ============ */
     let afterLoginAction = null;
+    function refreshNotifBadge() {
+      const el = $('#notifCount'); if (!el) return;
+      const ses = safeGet(SESSION_KEY);
+      if (!ses) { el.hidden = true; return; }
+      const unread = SC.getNotifs().filter(n => (n.role === 'all' || n.role === 'customer') && !(Array.isArray(n.readBy) && n.readBy.includes(ses.id))).length;
+      el.textContent = unread;
+      el.hidden = unread === 0;
+    }
     function syncAuthUI() {
       const ses = safeGet(SESSION_KEY);
       $('#btnOpenLogin').hidden = !!ses;
       $('#userMenuHost').hidden = !ses;
       if (ses) $('#userNameLbl').textContent = ses.name;
       refreshCart();
+      refreshNotifBadge();
     }
     function openAuth(tab = 'login', cb = null) {
       afterLoginAction = cb;
@@ -99,8 +108,11 @@
       $('#view-detail').hidden = view !== 'detail';
       $('#view-orders').hidden = view !== 'my';
       document.querySelectorAll('.customer-extra-view').forEach(section => { section.hidden = section.id !== 'view-' + view; });
-      $('#navBack').hidden = view === 'home';
-      $('#navSearchWrap').hidden = view !== 'home';
+      const activeKey = (view === 'gear' || view === 'drinks') ? 'services' : view;
+      document.querySelectorAll('.main-nav .nav-link').forEach(link => {
+        const target = link.dataset.nav || link.dataset.customerView;
+        link.classList.toggle('active', target === activeKey);
+      });
       window.scrollTo(0, 0);
     }
     function goHome(){
@@ -108,8 +120,8 @@
       else{refreshCourts();render();showView('home')}
     }
     $('#navLogo').addEventListener('click', e => { e.preventDefault(); goHome(); });
-    $('#navBack').addEventListener('click', goHome);
     $('#dtCrumb').addEventListener('click', e => { e.preventDefault(); goHome(); });
+    $('#cartDirectBtn')?.addEventListener('click', () => showMy('all'));
     $('#btnOpenLogin').addEventListener('click', () => openAuth('login'));
     document.querySelectorAll('#mdAuth .tab').forEach(t => t.addEventListener('click', () => openAuth(t.dataset.tab, afterLoginAction)));
     document.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => { const i = document.getElementById(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }));
@@ -163,6 +175,7 @@
         if (state.price === 'lt100' && c.price >= 100000) return false;
         if (state.price === '100-300' && (c.price < 100000 || c.price > 300000)) return false;
         if (state.price === 'gt300' && c.price <= 300000) return false;
+        if (state.recurringOnly && !c.allowRecurring) return false;
         if (q && !noAccent(c.name + ' ' + c.addr + ' ' + (TYPES[c.type] || c.type)).includes(q)) return false;
         return true;
       });
@@ -194,6 +207,7 @@
             </div>
             <div class="amenities">
               ${(c.amenities || []).map(a => `<span class="am-tag">${esc(a)}</span>`).join('')}
+              ${c.allowRecurring ? '<span class="am-tag rec-badge">Đặt cố định</span>' : ''}
             </div>
             <div class="meta"><span>${Number(c.count)||0} sân hoạt động</span><b>${fmt(Number(c.price)||0)}</b></div>
             <div class="slots-lbl">Đặt nhanh khung giờ hôm nay:</div>
@@ -274,6 +288,7 @@
         selW.disabled = true;
         selW.add(new Option('Chọn tỉnh trước', ''));
       }
+      selW.dispatchEvent(new Event('cs-sync'));
     }
     function syncArea() {
       const p = [state.ward, state.province].filter(Boolean);
@@ -289,24 +304,40 @@
     $('#q').addEventListener('input', e => { state.q = e.target.value; state.page = 1; render(); });
     $('#sortBy').addEventListener('change', e => { state.sort = e.target.value; state.page = 1; render(); });
 
+    function syncRecurringBtn() {
+      const btn = $('#filterRecurring');
+      if (!btn) return;
+      btn.classList.toggle('active', !!state.recurringOnly);
+      btn.setAttribute('aria-pressed', String(!!state.recurringOnly));
+    }
+    $('#filterRecurring')?.addEventListener('click', () => {
+      state.recurringOnly = !state.recurringOnly;
+      state.page = 1;
+      syncRecurringBtn();
+      render();
+    });
+
     $('#reset').addEventListener('click', () => {
       const prev = Object.assign({}, state);
-      Object.assign(state, { type: '', rating: '', price: '', province: '', ward: '', q: '', hours: '', sort: 'popular', page: 1 });
+      Object.assign(state, { type: '', rating: '', price: '', province: '', ward: '', q: '', hours: '', recurringOnly: false, sort: 'popular', page: 1 });
       $('#filterHour').value = '';
-      $('#q').value = ''; $('#sortBy').value = 'popular'; selP.value = ''; setWardOptions('', '');
-      ['type', 'rating', 'price'].forEach(syncDD); syncArea(); render();
+      $('#filterHour').dispatchEvent(new Event('cs-sync'));
+      if ($('#heroLocation')) $('#heroLocation').value = '';
+      document.querySelectorAll('#heroSportTabs .sport-tab').forEach(t => t.classList.remove('active'));
+      $('#q').value = ''; $('#sortBy').value = 'popular'; $('#sortBy').dispatchEvent(new Event('cs-sync'));
+      selP.value = ''; selP.dispatchEvent(new Event('cs-sync')); setWardOptions('', '');
+      ['type', 'rating', 'price'].forEach(syncDD); syncArea(); syncRecurringBtn(); render();
       toast('Đã xóa tất cả bộ lọc.', () => {
         Object.assign(state, prev); $('#q').value = prev.q; $('#sortBy').value = prev.sort;
-        $('#filterHour').value = prev.hours; selP.value = prev.province;
+        $('#sortBy').dispatchEvent(new Event('cs-sync'));
+        $('#filterHour').value = prev.hours; $('#filterHour').dispatchEvent(new Event('cs-sync'));
+        selP.value = prev.province; selP.dispatchEvent(new Event('cs-sync'));
         setWardOptions(prev.province, prev.ward); selW.value = prev.ward; selW.disabled = !prev.province;
-        ['type', 'rating', 'price'].forEach(syncDD); syncArea(); render();
+        selW.dispatchEvent(new Event('cs-sync'));
+        ['type', 'rating', 'price'].forEach(syncDD); syncArea(); syncRecurringBtn(); render();
       });
     });
     $('#filterHour').addEventListener('change', e => { state.hours = e.target.value; state.page = 1; render(); });
-    $('#searchFilters').addEventListener('click', () => {
-      try { refreshCourts(); state.q = $('#q').value.trim(); state.page = 1; render(); }
-      catch { toast('Không thể đọc dữ liệu sân.'); }
-    });
     $('#grid').addEventListener('error', e => {
       const img = e.target.closest('[data-court-image]');
       if (img) img.outerHTML = art(img.dataset.type);
@@ -316,11 +347,107 @@
       if(img)img.outerHTML=art(img.dataset.type);
     },true);
 
-    $('#heroBookBtn').addEventListener('click', () => $('#filterSection').scrollIntoView({ behavior: 'smooth' }));
+    $('#heroBookBtn')?.addEventListener('click', () => $('#filterSection').scrollIntoView({ behavior: 'smooth' }));
     document.querySelectorAll('[data-quick-cat]').forEach(b => b.addEventListener('click', () => {
       state.type = b.dataset.quickCat; state.page = 1; syncDD('type'); render();
       $('#filterSection').scrollIntoView({ behavior: 'smooth' });
     }));
+    document.querySelectorAll('#heroSportTabs .sport-tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('#heroSportTabs .sport-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const sp = tab.dataset.sport;
+      state.type = sp; state.page = 1;
+      syncDD('type');
+      render();
+    }));
+    document.querySelectorAll('#heroModePills .mode-pill').forEach(pill => pill.addEventListener('click', () => {
+      document.querySelectorAll('#heroModePills .mode-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const isFixed = pill.dataset.mode === 'fixed';
+      const card = $('.hero-search-card');
+      if (card) card.classList.toggle('is-fixed', isFixed);
+      if ($('#heroSingleDateWrap')) $('#heroSingleDateWrap').hidden = isFixed;
+      if ($('#heroFixedRow')) $('#heroFixedRow').hidden = !isFixed;
+      state.recurringOnly = isFixed;
+      state.page = 1;
+      syncRecurringBtn();
+      render();
+      const rec = $('#recurringEnabled');
+      if (rec) { rec.checked = isFixed; rec.dispatchEvent(new Event('change')); }
+    }));
+    document.querySelectorAll('#heroRepeatDays .repeat-day').forEach(btn => btn.addEventListener('click', () => {
+      btn.classList.toggle('active');
+    }));
+    $('#heroPlayers')?.addEventListener('change', e => {
+      if (e.target.value === 'custom') {
+        if ($('#heroPlayersSelectWrap')) $('#heroPlayersSelectWrap').hidden = true;
+        if ($('#heroPlayersCustomWrap')) $('#heroPlayersCustomWrap').hidden = false;
+        $('#heroPlayersCustom')?.focus();
+      }
+    });
+    $('#heroPlayersBack')?.addEventListener('click', () => {
+      if ($('#heroPlayersCustomWrap')) $('#heroPlayersCustomWrap').hidden = true;
+      if ($('#heroPlayersSelectWrap')) $('#heroPlayersSelectWrap').hidden = false;
+      if ($('#heroPlayers')) $('#heroPlayers').value = '4';
+    });
+    function initCustomSelect(sel) {
+      if (!sel || sel.dataset.csInit) return;
+      sel.dataset.csInit = '1';
+      sel.hidden = true;
+      const box = document.createElement('div');
+      box.className = 'cselect';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cselect-btn';
+      btn.innerHTML = `<span class="cs-lbl"></span>${icon('ic-chev', 'ic-sm')}`;
+      const menu = document.createElement('div');
+      menu.className = 'cselect-menu';
+      const sync = () => {
+        const cur = sel.options[sel.selectedIndex] || sel.options[0];
+        btn.querySelector('.cs-lbl').textContent = cur ? cur.textContent : '';
+        btn.disabled = !!sel.disabled;
+        if (sel.disabled) box.classList.remove('open');
+        menu.innerHTML = Array.from(sel.options).map(o => `<button type="button" class="cselect-opt ${o.value === sel.value ? 'sel' : ''}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join('');
+      };
+      sync();
+      btn.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (sel.disabled) return;
+        const was = box.classList.contains('open');
+        document.querySelectorAll('.cselect.open').forEach(x => x.classList.remove('open'));
+        if (!sel.closest('.dd')) closeDD();
+        if (!was) box.classList.add('open');
+      });
+      menu.addEventListener('click', e => {
+        e.stopPropagation();
+        const opt = e.target.closest('.cselect-opt');
+        if (!opt || sel.disabled) return;
+        sel.value = opt.dataset.v;
+        sync();
+        box.classList.remove('open');
+        sel.dispatchEvent(new Event('change'));
+      });
+      sel.addEventListener('change', sync);
+      sel.addEventListener('cs-sync', sync);
+      box.append(btn, menu);
+      sel.after(box);
+    }
+    ['#heroTime', '#heroPlayers', '#sortBy', '#filterHour', '#selProvince', '#selWard'].forEach(s => initCustomSelect($(s)));
+    document.addEventListener('click', e => { if (!e.target.closest('.cselect')) document.querySelectorAll('.cselect.open').forEach(x => x.classList.remove('open')); });
+
+    $('#heroSearchBtn')?.addEventListener('click', () => {
+      const loc = ($('#heroLocation')?.value || '').trim();
+      const hr = $('#heroTime')?.value || '';
+      state.q = loc;
+      if ($('#q')) $('#q').value = loc;
+      state.hours = hr;
+      if ($('#filterHour')) { $('#filterHour').value = hr; $('#filterHour').dispatchEvent(new Event('cs-sync')); }
+      state.page = 1;
+      render();
+      $('#catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+    });
+    $('#notifBellBtn')?.addEventListener('click', () => customerView('notifs'));
+    document.querySelector('.main-nav [data-nav="home"]')?.addEventListener('click', e => { e.preventDefault(); goHome(); });
     $('#pagination').addEventListener('click', e => {
       const b = e.target.closest('.pg'); if (!b || b.disabled) return;
       state.page = +b.dataset.p; render(); $('#filterSection').scrollIntoView({ behavior: 'smooth' });
@@ -368,6 +495,74 @@
       if (location.hash !== '#view-detail') location.hash = '#view-detail';
       else showView('detail');
     }
+
+    function courtDiagramLines(type) {
+      const p = 'stroke="#fff" stroke-width="2" fill="none" opacity=".9"';
+      if (type === 'bongda') return `<svg viewBox="0 0 120 220" preserveAspectRatio="none"><rect x="8" y="8" width="104" height="204" ${p}/><line x1="8" y1="110" x2="112" y2="110" ${p}/><circle cx="60" cy="110" r="18" ${p}/><rect x="34" y="8" width="52" height="28" ${p}/><rect x="34" y="184" width="52" height="28" ${p}/></svg>`;
+      if (type === 'pickleball') return `<svg viewBox="0 0 120 220" preserveAspectRatio="none"><rect x="10" y="10" width="100" height="200" ${p}/><line x1="10" y1="110" x2="110" y2="110" stroke="#fff" stroke-width="3.5"/><line x1="10" y1="74" x2="110" y2="74" ${p}/><line x1="10" y1="146" x2="110" y2="146" ${p}/><line x1="60" y1="10" x2="60" y2="74" ${p}/><line x1="60" y1="146" x2="60" y2="210" ${p}/></svg>`;
+      if (type === 'bongchuyen') return `<svg viewBox="0 0 120 220" preserveAspectRatio="none"><rect x="10" y="10" width="100" height="200" ${p}/><line x1="10" y1="110" x2="110" y2="110" stroke="#fff" stroke-width="3.5"/><line x1="10" y1="76" x2="110" y2="76" ${p}/><line x1="10" y1="144" x2="110" y2="144" ${p}/></svg>`;
+      return `<svg viewBox="0 0 120 220" preserveAspectRatio="none"><rect x="8" y="8" width="104" height="204" ${p}/><rect x="18" y="8" width="84" height="204" ${p}/><line x1="8" y1="24" x2="112" y2="24" ${p}/><line x1="8" y1="196" x2="112" y2="196" ${p}/><line x1="8" y1="110" x2="112" y2="110" stroke="#fff" stroke-width="2.5"/><line x1="8" y1="76" x2="112" y2="76" ${p}/><line x1="8" y1="144" x2="112" y2="144" ${p}/><line x1="60" y1="8" x2="60" y2="76" ${p}/><line x1="60" y1="144" x2="60" y2="212" ${p}/></svg>`;
+    }
+    const round1k = v => `${Math.max(10000, Math.round(v / 1000) * 1000).toLocaleString('vi-VN')} đ`;
+    function openCourtMap(c) {
+      if (!c) return;
+      const count = Math.max(1, Math.min(Number(c.count) || 4, 8));
+      const sportLbl = TYPES[c.type] || c.type;
+      $('#courtMapTitle').textContent = `Sơ đồ sân & Bảng giá — ${c.name}`;
+      $('#courtMapSub').textContent = `${sportLbl} · ${c.addr} · ${c.count} sân hoạt động`;
+      const courtsHtml = Array.from({ length: count }, (_, i) => `
+        <div class="cmap-unit-wrap">
+          ${i === 0 ? '<div class="cmap-bench" aria-hidden="true"></div>' : ''}
+          <div class="cmap-court ${esc(c.type)}">
+            ${courtDiagramLines(c.type)}
+            <span class="cmap-court-num">${i + 1}</span>
+            <span class="cmap-court-lbl">${esc(sportLbl.toUpperCase())}</span>
+          </div>
+          <div class="cmap-bench" aria-hidden="true"></div>
+        </div>`).join('');
+      $('#courtMapDiagram').innerHTML = `
+        <div class="cmap-stage sport-${esc(c.type)}">
+          <div class="cmap-topbar">
+            <div class="cmap-wc"><span class="cmap-wc-ic">🚻</span><span>WC<br>TOILET</span></div>
+          </div>
+          <div class="cmap-courts-grid">${courtsHtml}</div>
+        </div>
+        ${Number(c.count) > 8 ? `<p class="cmap-note">Hiển thị minh họa 8/${Number(c.count)} sân tiêu biểu của cụm sân.</p>` : ''}`;
+
+      const base = Number(c.price) || 60000;
+      const rows = [
+        { day: 'T2 - T6', rowspan: 5, time: '5h - 11h', fixed: base * 1.05, casual: base * 1.225 },
+        { time: '11h - 14h', fixed: base * 0.83, casual: base * 0.83 },
+        { time: '14h - 17h30', fixed: base * 1.4, casual: base * 1.575 },
+        { time: '17h30 - 22h', fixed: base * 2.56, casual: base * 2.75 },
+        { time: '22h - 24h', fixed: base * 1.575, casual: base * 1.75 },
+        { day: 'T2 - CN', rowspan: 1, time: '0h - 5h', fixed: base * 1.66, casual: base * 1.66 },
+        { day: 'T7 - CN', rowspan: 6, time: '5h - 7h', fixed: base * 1.225, casual: base * 1.4 },
+        { time: '7h - 11h', fixed: base * 1.75, casual: base * 1.925 },
+        { time: '11h - 13h', fixed: base * 1.33, casual: base * 1.33 },
+        { time: '13h - 17h30', fixed: base * 1.75, casual: base * 1.925 },
+        { time: '17h30 - 22h', fixed: base * 2.58, casual: base * 2.75 },
+        { time: '22h - 24h', fixed: base * 1.575, casual: base * 1.75 }
+      ];
+      $('#courtPriceTable').innerHTML = `
+        <table class="price-tbl">
+          <thead>
+            <tr class="pt-banner"><th colspan="4">Sân 1 – ${esc(c.count)} · ${esc(c.name)}</th></tr>
+            <tr class="pt-sub"><th colspan="4">Sân ${esc(sportLbl.toLowerCase())}</th></tr>
+            <tr class="pt-colhead"><th>Thứ</th><th>Khung giờ</th><th>Cố định</th><th>Vãng lai</th></tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `<tr>
+              ${r.day ? `<td class="pt-day" rowspan="${r.rowspan}">${r.day}</td>` : ''}
+              <td>${r.time}</td>
+              <td class="pt-price fixed">${c.allowRecurring ? round1k(r.fixed) : '—'}</td>
+              <td class="pt-price">${round1k(r.casual)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+      $('#mdCourtMap').hidden = false;
+    }
+    $('#btnOpenCourtMap')?.addEventListener('click', () => openCourtMap(det.court));
 
     function syncPeriodTabs() {
       document.querySelectorAll('#periodTabs .p-tab').forEach(b => b.classList.toggle('on', b.dataset.p === det.period));
@@ -576,18 +771,27 @@
       if (!b) { toast('Không tìm thấy đơn hoặc bạn không phải chủ đơn.'); return; }
       const c = COURTS.find(x => x.id === b.courtId), past = SC.isBookingPast(b);
       const status = b.status === 'cancelled' ? 'Đã hủy' : past ? 'Hoàn thành' : 'Đã đặt';
+      const serviceOrders = (SC.read(SERVICE_ORDERS_KEY) || []).filter(o => o.bookingCode === b.code && o.userId === SC.session()?.id);
+      const gearLines = serviceOrders.filter(o => o.kind === 'gear').flatMap(o => o.items || []);
+      const extraDrinks = serviceOrders.filter(o => o.kind === 'drinks').flatMap(o => o.items || []);
+      const allDrinks = [...(b.drinks || []), ...extraDrinks];
+      const pf = getProfile(SC.session());
+      const contactLine = [pf.name, pf.phone, pf.email].filter(Boolean).join(' · ') || '—';
+      const serviceTotal = serviceOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
       $('#orderDetailBody').innerHTML = `<div class="pay-rows">
         <div class="pay-row"><span>Mã đơn</span><b>${esc(b.code)}</b></div>
         <div class="pay-row"><span>Sân</span><b>${esc(c ? c.name : b.courtName)}${c ? ' · ' + esc(c.addr) : ''}</b></div>
         <div class="pay-row"><span>Khung giờ</span><b>${(b.slots || []).map(k => esc(describeKey(k).text)).join('<br>')}</b></div>
         <div class="pay-row"><span>Thanh toán</span><b>${esc(b.payMethod || 'Chưa cập nhật')}</b></div>
-        <div class="pay-row"><span>Liên hệ</span><b>${esc(getProfile(SC.session()).name)} · ${esc(getProfile(SC.session()).phone)} · ${esc(getProfile(SC.session()).email)}</b></div>
+        <div class="pay-row"><span>Liên hệ</span><b>${esc(contactLine)}</b></div>
         <div class="pay-row"><span>Ghi chú</span><b>${esc(b.note || '—')}</b></div>
-        <div class="pay-row"><span>Đồ uống</span><b>${(b.drinks || []).map(item => `${esc(item.name)} × ${Number(item.qty)||0}`).join(', ') || 'Không có'}</b></div>
+        <div class="pay-row"><span>Đồ uống</span><b>${allDrinks.map(item => `${esc(item.name)} × ${Number(item.qty)||0}`).join(', ') || 'Không có'}</b></div>
+        <div class="pay-row"><span>Đồ thuê kèm</span><b>${gearLines.map(item => `${esc(item.name)} × ${Number(item.qty)||0}`).join(', ') || 'Không có'}</b></div>
         <div class="pay-row"><span>Mã ưu đãi</span><b>${esc(b.promoCode || '—')}</b></div>
         <div class="pay-row"><span>Giảm giá</span><b>${fmtVnd(Number(b.discount)||0)}</b></div>
         <div class="pay-row"><span>Trạng thái</span><b>${status}</b></div>
-        <div class="pay-row total"><span>Tổng tiền</span><b>${fmtVnd(b.total)}</b></div></div>`;
+        ${serviceTotal > 0 ? `<div class="pay-row"><span>Dịch vụ kèm</span><b>${fmtVnd(serviceTotal)}</b></div>` : ''}
+        <div class="pay-row total"><span>Tổng tiền</span><b>${fmtVnd((Number(b.total) || 0) + serviceTotal)}</b></div></div>`;
       const actions = $('#orderDetailActions'); actions.innerHTML = '';
       if (b.status === 'confirmed' && !past) actions.insertAdjacentHTML('beforeend', `<button type="button" class="btn-danger" data-cancel="${esc(b.code)}">Hủy sân</button>`);
       if (past && b.status === 'confirmed' && !b.review) actions.insertAdjacentHTML('beforeend', `<button type="button" class="btn-primary" data-rate="${esc(b.code)}">Đánh giá</button>`);
@@ -595,38 +799,66 @@
       $('#mdOrderDetail').hidden = false;
     }
 
-    let myMode = 'booked';
-    function renderMy(mode) {
-      myMode = mode; showView('my');
-      $$('#orderTabs button').forEach(button=>button.classList.toggle('active',button.dataset.orderTab===mode));
-      const list = myBookings(), box = $('#myList');
-      if (mode === 'booked') {
-        $('#myTitle').textContent = 'Sân đã đặt sắp tới'; $('#mySub').textContent = 'Quản lý lịch chơi sắp diễn ra';
-        const items = list.filter(b => b.status === 'confirmed' && !SC.isBookingPast(b));
-        $('#myInfo').innerHTML = `<b>${items.length}</b> lượt đặt sắp tới`;
-        box.innerHTML = items.length ? '<div class="bk-list">' + items.map(b => {
-          const c = COURTS.find(x => x.id === b.courtId), courtName = c ? c.name : b.courtName;
-          const profile=getProfile(SC.session());
-          return `<article class="bk-item"><div class="thumb">${c ? art(c.type) : ''}</div><div class="bk-body"><div class="bk-top"><div><h3>${esc(courtName)}</h3><small class="s2">Mã: <b>${esc(b.code)}</b></small></div><button type="button" class="btn-cancel" data-cancel="${esc(b.code)}">${icon('ic-x', 'ic-sm')}Hủy sân</button></div><ul class="bk-slots">${b.slots.map(k => `<li>${describeKey(k).text}</li>`).join('')}</ul><div class="bk-foot"><span>${icon('ic-user', 'ic-sm')} ${esc(profile.name)} · ${icon('ic-phone', 'ic-sm')} ${esc(profile.phone)}</span><span>Tổng: <b>${fmtVnd(b.total)}</b></span><button type="button" class="btn-ghost" data-order="${esc(b.code)}">Xem chi tiết</button></div></div></article>`;
-        }).join('') + '</div>' : `<div class="empty"><div class="big">${icon('ic-clipboard', 'ic-xl')}</div><b>Bạn chưa có lịch đặt sân nào sắp tới</b></div>`;
-      } else {
-        $('#myTitle').textContent = 'Lịch sử đặt sân'; $('#mySub').textContent = 'Các sân đã chơi xong và lượt đặt đã hủy';
-        const past = list.filter(b => b.status === 'cancelled' || SC.isBookingPast(b)).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-        $('#myInfo').innerHTML = `<b>${past.length}</b> lượt đã hoàn thành`;
-        box.innerHTML = past.length ? '<div class="grid">' + past.map(b => {
-          const c = COURTS.find(x => x.id === b.courtId), finished = b.status === 'confirmed' && SC.isBookingPast(b);
-          const courtName = c ? c.name : b.courtName;
-          const canRebook = !!c && c.status === 'on';
-          const rebookTitle = c ? 'Sân đang bảo trì / ngừng hoạt động' : 'Sân không còn tồn tại';
-          return `<article class="card static"><div class="thumb">${c ? art(c.type) : ''}</div><div class="card-body"><h3>${esc(courtName)}</h3><div class="loc-row"><b>Mã: ${esc(b.code)}</b> · ${b.slots.map(k => describeKey(k).text).join(', ')}</div><div class="loc-row">Tổng: <b>${fmtVnd(b.total)}</b> · <span class="pill ${b.status === 'cancelled' ? 'gray' : 'green'}">${b.status === 'cancelled' ? 'Đã hủy' : 'Hoàn thành'}</span></div><div class="card-actions"><button type="button" class="btn-ghost" data-order="${esc(b.code)}">Xem chi tiết</button>${finished && !b.review ? `<button type="button" class="btn-rate" data-rate="${esc(b.code)}">${icon('ic-star', 'ic-sm')}Đánh giá</button>` : ''}<button type="button" class="btn-main" data-rebook="${esc(b.code)}"${canRebook ? '' : ` disabled title="${esc(rebookTitle)}"`}>Đặt lại</button></div></div></article>`;
-        }).join('') + '</div>' : `<div class="empty"><div class="big">${icon('ic-history', 'ic-xl')}</div><b>Chưa có lịch sử đặt sân</b></div>`;
-      }
+    let myMode = 'history';
+    function renderOrderSideDetail() {
+      const aside = $('#orderSideDetail'); if (!aside) return;
+      aside.innerHTML = `
+        <div class="aside-card">
+          <h4>Chuẩn bị cho buổi chơi</h4>
+          <p class="aside-sub">Nhận dịch vụ tại quầy bằng mã đơn sân.</p>
+          <button type="button" class="aside-link-btn" data-customer-view="gear">${icon('ic-shirt', 'ic-sm')}Thuê quần áo &amp; dụng cụ</button>
+          <button type="button" class="aside-link-btn" data-customer-view="drinks">${icon('ic-cup', 'ic-sm')}Đặt đồ uống cho ca này</button>
+        </div>`;
     }
-    function showMy(mode) {
+    function renderMy(mode = 'history') {
+      myMode = (mode === 'booked' || mode === 'upcoming') ? 'upcoming' : 'history';
+      showView('my');
+      $$('#orderTabs button').forEach(b => b.classList.toggle('active', b.dataset.orderTab === myMode));
+      const all = myBookings().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const upcomingList = all.filter(b => b.status === 'confirmed' && !SC.isBookingPast(b));
+      const historyList = all.filter(b => b.status === 'cancelled' || SC.isBookingPast(b));
+      if ($('#ordersUpcomingBig')) $('#ordersUpcomingBig').textContent = String(upcomingList.length).padStart(2, '0');
+      const items = myMode === 'upcoming' ? upcomingList : historyList;
+      if ($('#myInfo')) $('#myInfo').textContent = `${items.length} đơn`;
+      const box = $('#myList');
+      renderOrderSideDetail();
+      if (!items.length) {
+        box.innerHTML = `<div class="empty"><div class="big">${icon('ic-ticket', 'ic-xl')}</div><b>${myMode === 'upcoming' ? 'Chưa có lịch đặt sân sắp tới' : 'Chưa có lịch sử đặt sân'}</b></div>`;
+        return;
+      }
+      box.innerHTML = items.map(b => {
+        const c = COURTS.find(x => x.id === b.courtId);
+        const upcoming = b.status === 'confirmed' && !SC.isBookingPast(b);
+        const cancelled = b.status === 'cancelled';
+        const pillCls = cancelled ? 'bad' : upcoming ? 'ok' : 'done';
+        const pillTxt = cancelled ? 'Đã hủy' : upcoming ? 'Đã xác nhận' : 'Đã hoàn thành';
+        const slotTxt = b.slots && b.slots[0] ? describeKey(b.slots[0]).text : '—';
+        const sportLbl = c ? (TYPES[c.type] || c.type) : 'Thể thao';
+        return `
+          <article class="order-row-card" data-order="${esc(b.code)}" role="button" tabindex="0" aria-label="Xem chi tiết đơn ${esc(b.code)}">
+            <div class="orc-top">
+              <div>
+                <span class="orc-code">#${esc(b.code)}</span>
+                <h4>${esc(c ? c.name : b.courtName)}</h4>
+                <small>${esc(sportLbl)}${b.slots.length > 1 ? ` · ${b.slots.length} giờ` : ''}</small>
+              </div>
+              <div class="orc-price">
+                <span class="orc-pill ${pillCls}">${pillTxt}</span>
+                <b>${fmtVnd(b.total)}</b>
+                <small>${cancelled ? 'Chưa thu tiền' : 'Đã thanh toán'}</small>
+              </div>
+            </div>
+            <div class="orc-bot">
+              <span>${icon('ic-calendar', 'ic-sm')} ${esc(slotTxt)}</span>
+            </div>
+          </article>`;
+      }).join('');
+    }
+    function showMy(mode = 'history') {
       if (!SC.session()) { openAuth('login', () => showMy(mode)); return; }
-      myMode = mode;
+      myMode = (mode === 'booked' || mode === 'upcoming') ? 'upcoming' : 'history';
       if (location.hash !== '#view-orders') location.hash = '#view-orders';
-      else renderMy(mode);
+      else renderMy(myMode);
     }
 
     let cancelCode = null;
@@ -794,9 +1026,11 @@
         copyText(copyCodeBtn.dataset.copyCode).then(copied=>toast(copied?'Đã sao chép mã ưu đãi ' + copyCodeBtn.dataset.copyCode + '!':'Không thể sao chép mã trên thiết bị này.'));
         return;
       }
-      const btn = e.target.closest('.user-btn, .cart-btn');
+      const btn = e.target.closest('.user-btn');
       if (btn) {
-        const m = btn.closest('.user-menu'), was = m.classList.contains('open'); closeUserMenus();
+        const m = btn.closest('.user-menu');
+        if (!m) return;
+        const was = m.classList.contains('open'); closeUserMenus();
         if (!was) { m.classList.add('open'); m.querySelector('.user-panel').hidden = false; btn.setAttribute('aria-expanded','true'); }
         return;
       }
@@ -855,6 +1089,7 @@
       if(view==='notifs')renderCustomerNotifs();
       if(view==='bug')renderCustomerBugs();
       if(view==='drinks')renderDrinks();
+      if(view==='gear')renderGear();
       if(view==='wheel')renderWheel();
     }
     function customerView(view){
@@ -865,7 +1100,18 @@
     }
     function dateLabel(value){return value?new Date(value).toLocaleString('vi-VN'):'—'}
     function postCard(post,actions){
-      return `<article class="community-card"><span class="pill">${post.kind==='news'?'Tin tức':'Cộng đồng'}</span><h3>${esc(post.title)}</h3><p>${esc(post.content)}</p><small>${esc(post.authorName||'SPORT.COURT')} · ${dateLabel(post.createdAt)}</small><div class="card-actions"><button type="button" class="btn-ghost" data-read-post="${esc(post.id)}">Đọc</button>${actions||''}</div></article>`;
+      const sportKey = post.sport || '';
+      const sportTag = sportKey && TYPES[sportKey]
+        ? `<button type="button" class="news-sport-tag ${esc(sportKey)}" data-news-sport-tag="${esc(sportKey)}">${icon(TYPE_IC[sportKey] || 'ic-sport', 'ic-sm')}${esc(TYPES[sportKey])}</button>`
+        : `<span class="pill">${post.kind==='news'?'Tin tức':'Cộng đồng'}</span>`;
+      const extraTags = Array.isArray(post.tags) ? post.tags.map(t => `<span class="am-tag">${esc(t)}</span>`).join('') : '';
+      return `<article class="community-card news-card">
+        <div class="news-card-tags">${sportTag}${extraTags}</div>
+        <h3>${esc(post.title)}</h3>
+        <p>${esc(post.content)}</p>
+        <small>${esc(post.authorName||'SPORT.COURT')} · ${dateLabel(post.createdAt)}</small>
+        <div class="card-actions"><button type="button" class="btn-ghost" data-read-post="${esc(post.id)}">Đọc</button>${actions||''}</div>
+      </article>`;
     }
     function readPost(post){
       $('#readerTitle').textContent=post.title;
@@ -873,9 +1119,17 @@
       $('#readerContent').textContent=post.content;
       $('#postReader').hidden=false;
     }
+    let exploreSportFilter='all', notifFilter='all', drinkCatFilter='all', gearCatFilter='all';
     function renderNews(){
       const q=noAccent($('#newsSearch').value.trim());
-      const list=SC.getPosts().filter(p=>p.kind==='news'&&noAccent(p.title+' '+p.content).includes(q));
+      const sportKw={pickleball:'pickleball',caulong:'cau long',bongda:'bong da',bongchuyen:'bong chuyen'}[exploreSportFilter]||'';
+      const list=SC.getPosts().filter(p=>{
+        if(p.kind!=='news')return false;
+        const hay=noAccent((p.title||'')+' '+(p.content||'')+' '+(Array.isArray(p.tags)?p.tags.join(' '):''));
+        const matchQ=hay.includes(q);
+        const matchSport=exploreSportFilter==='all'||p.sport===exploreSportFilter||(!p.sport&&sportKw&&hay.includes(sportKw));
+        return matchQ&&matchSport;
+      });
       $('#newsList').innerHTML=list.map(p=>postCard(p)).join('')||'<p class="s5">Chưa có tin phù hợp.</p>';
     }
     function renderCommunity(){
@@ -894,11 +1148,43 @@
     }
     function renderCustomerNotifs(){
       const me=SC.session().id;
-      const list=SC.getNotifs().filter(n=>n.role==='all'||n.role==='customer');
-      $('#notifList').innerHTML=list.map(n=>{
+      const all=SC.getNotifs().filter(n=>n.role==='all'||n.role==='customer');
+      const unreadCount=all.filter(n=>!(Array.isArray(n.readBy)&&n.readBy.includes(me))).length;
+      if($('#notifUnreadBig'))$('#notifUnreadBig').textContent=String(unreadCount).padStart(2,'0');
+      if($('#nfUnreadCount'))$('#nfUnreadCount').textContent=unreadCount;
+      const filtered=all.filter(n=>{
+        const isRead=Array.isArray(n.readBy)&&n.readBy.includes(me);
+        const text=noAccent((n.title||'')+' '+(n.content||''));
+        if(notifFilter==='unread')return !isRead;
+        if(notifFilter==='booking')return text.includes('dat san')||text.includes('lich')||text.includes('don');
+        if(notifFilter==='community')return text.includes('cong dong')||text.includes('giao luu')||text.includes('binh luan');
+        return true;
+      });
+      if(!filtered.length){$('#notifList').innerHTML='<p class="s5">Chưa có thông báo trong mục này.</p>';return;}
+      const todayIso=isoDate(new Date());
+      const todayList=[], earlierList=[];
+      filtered.forEach(n=>{ (String(n.date||'').startsWith(todayIso)?todayList:earlierList).push(n); });
+      const rowHTML=n=>{
         const read=Array.isArray(n.readBy)&&n.readBy.includes(me);
-        return `<article class="community-card ${read?'is-read':'is-unread'}"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p><small>${dateLabel(n.date)} · ${read?'Đã đọc':'Chưa đọc'}</small></article>`;
-      }).join('')||'<p class="s5">Chưa có thông báo.</p>';
+        const txt=noAccent((n.title||'')+' '+(n.content||''));
+        const isComm=txt.includes('cong dong')||txt.includes('giao luu');
+        const isSvc=txt.includes('dich vu')||txt.includes('do uong')||txt.includes('dung cu');
+        const cat=isComm?'Cộng đồng':isSvc?'Dịch vụ':'Đặt sân';
+        const act=isComm?`<button type="button" class="btn-outline-sm" data-customer-view="community">${icon('ic-arrow-right','ic-sm')}Mở cộng đồng</button>`
+          :isSvc?`<button type="button" class="btn-outline-sm" data-customer-view="services">${icon('ic-arrow-right','ic-sm')}Mở dịch vụ</button>`
+          :`<button type="button" class="btn-outline-sm" data-go-orders="1">${icon('ic-arrow-right','ic-sm')}Xem lịch đặt</button>`;
+        return `<article class="notif-row ${read?'is-read':'is-unread'}">
+          <div class="notif-row-left">
+            <span class="notif-ic">${icon(isComm?'ic-users':'ic-clock','ic-sm')}</span>
+            <div><b>${esc(n.title)}</b><p>${esc(n.content)}</p><small>${cat}${read?'':' · Chưa đọc'}</small></div>
+          </div>
+          <div class="notif-row-right"><span>${dateLabel(n.date)}</span>${act}</div>
+        </article>`;
+      };
+      let html='';
+      if(todayList.length)html+=`<h4 class="notif-group-title">Hôm nay</h4>`+todayList.map(rowHTML).join('');
+      if(earlierList.length)html+=`<h4 class="notif-group-title">Trước đó</h4>`+earlierList.map(rowHTML).join('');
+      $('#notifList').innerHTML=html;
     }
     function renderCustomerBugs(){
       const me=SC.session().id;
@@ -912,18 +1198,30 @@
       $('#myTeams').innerHTML=mine.map(t=>`<article class="community-card"><h3>${esc(t.name)}</h3><p>${esc(t.sport)} · ${esc(t.area)} · ${Number(t.members)||0} thành viên</p></article>`).join('')||'<p class="s5">Bạn chưa tạo hoặc tham gia đội nào.</p>';
     }
     const drinks=[
-      ['Nước suối',10000],['Revive',15000],['Trà chanh',18000],
-      ['Nước tăng lực',20000],['Nước điện giải',22000],['Nước ép trái cây',25000]
+      {name:'Nước suối',price:10000,cat:'water',catLbl:'Nước suối',desc:'Chai 500 ml · Ướp lạnh',ic:'ic-bottle',tone:'tone-blue'},
+      {name:'Nước điện giải chanh',price:25000,cat:'electrolyte',catLbl:'Điện giải',desc:'Chai 500 ml · Vị chanh',ic:'ic-bolt',tone:'tone-mint'},
+      {name:'Nước cam ép',price:35000,cat:'juice',catLbl:'Nước trái cây',desc:'Ly 350 ml · Không thêm đường',ic:'ic-cup',tone:'tone-amber'},
+      {name:'Nước dừa tươi',price:30000,cat:'juice',catLbl:'Nước trái cây',desc:'Ly 350 ml · Dùng lạnh',ic:'ic-cup',tone:'tone-mint'},
+      {name:'Trà chanh mật ong',price:25000,cat:'tea',catLbl:'Trà',desc:'Ly 400 ml · Vị chua nhẹ',ic:'ic-cup',tone:'tone-amber'},
+      {name:'Nước điện giải cam',price:25000,cat:'electrolyte',catLbl:'Điện giải',desc:'Chai 500 ml · Vị cam',ic:'ic-bolt',tone:'tone-blue'}
     ];
-    const DRINK_CARTS_KEY='sc_drink_carts';
+    const gearItems=[
+      {name:'Vợt pickleball',price:30000,cat:'racket',catLbl:'Vợt',desc:'Mặt composite · Tay cầm tiêu chuẩn',ic:'ic-racket',tone:'tone-blue'},
+      {name:'Vợt cầu lông',price:25000,cat:'racket',catLbl:'Vợt',desc:'Vợt cân bằng · Kèm bao đựng',ic:'ic-racket',tone:'tone-mint'},
+      {name:'Bóng đá số 5',price:35000,cat:'ball',catLbl:'Bóng',desc:'Bóng dùng cho sân cỏ nhân tạo',ic:'ic-sport',tone:'tone-amber'},
+      {name:'Áo thể thao',price:25000,cat:'clothes',catLbl:'Quần áo',desc:'Vải thoáng khí · Cỡ S–XL',ic:'ic-shirt',tone:'tone-blue'},
+      {name:'Áo bib chia đội',price:40000,cat:'clothes',catLbl:'Quần áo',desc:'Bộ 5 áo · Cỡ tự do',ic:'ic-shirt',tone:'tone-mint'},
+      {name:'Quần short thể thao',price:20000,cat:'clothes',catLbl:'Quần áo',desc:'Vải co giãn · Cỡ S–XL',ic:'ic-shirt',tone:'tone-amber'}
+    ];
+    const DRINK_CARTS_KEY='sc_drink_carts', GEAR_CARTS_KEY='sc_gear_carts', SERVICE_ORDERS_KEY='sc_service_orders';
     function selectedDrinkCart(){
       const session=SC.session(),stored=SC.read(DRINK_CARTS_KEY);
       if(!session||!stored||typeof stored!=='object'||Array.isArray(stored)||!Array.isArray(stored[session.id]))return [];
       return stored[session.id].map(item=>{
         const index=Number(item.drinkId),qty=Math.floor(Number(item.qty));
         if(!Number.isInteger(index)||!drinks[index]||qty<1)return null;
-        const [name,price]=drinks[index];
-        return {drinkId:index,name,price,qty:Math.min(qty,99)};
+        const d=drinks[index];
+        return {drinkId:index,name:d.name,price:d.price,qty:Math.min(qty,99)};
       }).filter(Boolean);
     }
     function saveDrinkCart(userId,items){
@@ -931,18 +1229,136 @@
       carts[userId]=items.map(item=>({drinkId:item.drinkId,qty:item.qty}));
       return SC.write(DRINK_CARTS_KEY,carts);
     }
+    function selectedGearCart(){
+      const session=SC.session(),stored=SC.read(GEAR_CARTS_KEY);
+      if(!session||!stored||typeof stored!=='object'||Array.isArray(stored)||!Array.isArray(stored[session.id]))return [];
+      return stored[session.id].map(item=>{
+        const index=Number(item.gearId),qty=Math.floor(Number(item.qty));
+        if(!Number.isInteger(index)||!gearItems[index]||qty<1)return null;
+        const g=gearItems[index];
+        return {gearId:index,name:g.name,price:g.price,qty:Math.min(qty,99)};
+      }).filter(Boolean);
+    }
+    function saveGearCart(userId,items){
+      const stored=SC.read(GEAR_CARTS_KEY),carts=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+      carts[userId]=items.map(item=>({gearId:item.gearId,qty:item.qty}));
+      return SC.write(GEAR_CARTS_KEY,carts);
+    }
     function drinkCartTotal(items){return items.reduce((sum,item)=>sum+item.price*item.qty,0)}
     function promoDetails(code,subtotal){
       const rate={SPORT10:.1,SPORT20:.2}[String(code||'').trim().toUpperCase()];
       return rate&&subtotal>0?{code:String(code).trim().toUpperCase(),discount:Math.round(subtotal*rate)}:null;
     }
+    const serviceBookingCode = { gear: '', drinks: '' };
+    let pendingConfirmService = null;
+    function upcomingServiceBookings() {
+      return myBookings()
+        .filter(b => b.status === 'confirmed' && !SC.isBookingPast(b))
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    }
+    function renderServiceSidebar(targetId,kind){
+      const el=document.getElementById(targetId);if(!el)return;
+      const upcoming=upcomingServiceBookings();
+      const code=serviceBookingCode[kind]||'';
+      const b=code?upcoming.find(x=>String(x.code||'').toUpperCase()===code.toUpperCase()):null;
+      if(code&&!b)serviceBookingCode[kind]='';
+      const slot=b&&b.slots&&b.slots[0]?describeKey(b.slots[0]).text:'—';
+      const isGear=kind==='gear';
+      const items=isGear?selectedGearCart():selectedDrinkCart();
+      const total=drinkCartTotal(items);
+      const idAttr=isGear?'data-cart-gear':'data-cart-drink';
+      const idProp=isGear?'gearId':'drinkId';
+      const priceSuffix=isGear?'/ca':'';
+      const title=isGear?'Đồ thuê':'Đồ uống';
+      const totalLbl=isGear?'Tạm thuê đồ:':'Tạm tính đồ uống:';
+      const emptyTxt=isGear?'Chưa chọn đồ thuê. Nhấn "Chọn thuê +" ở bên trái.':'Chưa chọn đồ uống. Nhấn "Thêm +" ở bên trái.';
+      const optionsHtml=upcoming.length
+        ? upcoming.map(u=>{
+            const uSlot=u.slots&&u.slots[0]?describeKey(u.slots[0]).text:'—';
+            const sel=b&&u.code===b.code?'sel':'';
+            return `<button type="button" class="acp-opt ${sel}" data-pick-booking-kind="${kind}" data-pick-booking-code="${esc(u.code)}">
+              <b>${esc(u.courtName)}</b>
+              <small>#${esc(u.code)} · ${esc(uSlot)}</small>
+            </button>`;
+          }).join('')
+        : `<div class="acp-empty">Chưa có sân sắp tới nào để chọn.</div>`;
+      const pickerHtml=(lbl,extraCls='')=>`
+        <div class="aside-court-picker ${extraCls}">
+          <button type="button" class="acp-btn" data-toggle-acp="${kind}" aria-haspopup="listbox" aria-expanded="false">
+            <span>${esc(lbl)}</span>${icon('ic-chev','ic-sm')}
+          </button>
+          <div class="acp-menu" role="listbox">${optionsHtml}</div>
+        </div>`;
+      el.innerHTML=`
+        <div class="aside-card">
+          <span class="aside-eyebrow">NHẬN TẠI SÂN</span>
+          <h4>Đơn sân đang chọn</h4>
+          ${b?`
+            <div class="aside-booking-meta">
+              <b>${esc(b.courtName)}</b>
+              <span>${icon('ic-calendar','ic-sm')} ${esc(slot)}</span>
+              <small>#${esc(b.code)} · Nhận tại quầy sân</small>
+            </div>
+            ${pickerHtml('Đổi sân sắp tới','selected-mode')}`
+          :`
+            <div class="aside-empty-court">
+              <span class="aec-ic">${icon('ic-logout','ic-lg')}</span>
+              <b>Bạn chưa chọn sân nào</b>
+              ${pickerHtml('Chọn sân ngay')}
+            </div>`}
+        </div>
+        <div class="aside-card sidebar-cart-card">
+          <span class="scart-badge">Giỏ hàng</span>
+          <h4 class="scart-section-title">${title}</h4>
+          ${items.length?`<div class="scart-items">${items.map(item=>`
+            <div class="scart-item">
+              <div class="scart-info">
+                <b>${esc(item.name)}</b>
+                <small>${fmtVnd(item.price)}${priceSuffix} × ${item.qty}</small>
+              </div>
+              <div class="scart-qty">
+                <button type="button" ${idAttr}="${item[idProp]}" data-cart-action="minus" aria-label="Giảm ${esc(item.name)}">−</button>
+                <b>${item.qty}</b>
+                <button type="button" ${idAttr}="${item[idProp]}" data-cart-action="plus" aria-label="Tăng ${esc(item.name)}">+</button>
+                <button type="button" class="scart-del" ${idAttr}="${item[idProp]}" data-cart-action="remove" aria-label="Xóa ${esc(item.name)}">Xóa</button>
+              </div>
+            </div>`).join('')}</div>
+            <div class="scart-total"><span>${totalLbl}</span><b>${fmtVnd(total)}</b></div>`
+          :`<p class="scart-empty">${emptyTxt}</p>`}
+          <button type="button" class="btn-confirm-service" data-confirm-service="${kind}" ${items.length?'':'disabled'}>Xác nhận</button>
+        </div>`;
+    }
     function renderDrinkCart(){
-      const items=selectedDrinkCart(),box=$('#drinkCart');
-      box.innerHTML=items.length?`<div class="drink-cart-items">${items.map(item=>`<div class="drink-cart-item"><span>${esc(item.name)} <small>${fmtVnd(item.price)} × ${item.qty}</small></span><span class="drink-qty"><button type="button" data-cart-drink="${item.drinkId}" data-cart-action="minus" aria-label="Giảm ${esc(item.name)}">−</button><b>${item.qty}</b><button type="button" data-cart-drink="${item.drinkId}" data-cart-action="plus" aria-label="Tăng ${esc(item.name)}">+</button><button type="button" data-cart-drink="${item.drinkId}" data-cart-action="remove" aria-label="Xóa ${esc(item.name)}">Xóa</button></span></div>`).join('')}<b class="drink-cart-total">Tạm tính đồ uống: ${fmtVnd(drinkCartTotal(items))}</b></div>`:'<p class="s5">Giỏ đồ uống đang trống.</p>';
+      renderServiceSidebar('drinkBookingAside','drinks');
     }
     function renderDrinks(){
-      $('#drinkList').innerHTML=drinks.map(([name,price],index)=>`<article class="community-card"><h3>${esc(name)}</h3><p>${fmtVnd(price)}</p><button class="btn-primary" type="button" data-drink="${index}">Thêm giỏ / đặt kèm sân</button></article>`).join('');
+      const list=drinks.map((d,index)=>({...d,index})).filter(d=>drinkCatFilter==='all'||d.cat===drinkCatFilter);
+      if($('#drinkCountLbl'))$('#drinkCountLbl').textContent=`${list.length} món`;
+      $('#drinkList').innerHTML=list.map(d=>`
+        <article class="s-item-card">
+          <div class="s-item-art ${d.tone}"><span class="s-item-ico">${icon(d.ic,'ic-lg')}</span></div>
+          <span class="s-item-cat ${d.tone}">${esc(d.catLbl)}</span>
+          <h4>${esc(d.name)}</h4>
+          <p class="s-item-desc">${esc(d.desc)}</p>
+          <div class="s-item-foot"><b>${fmtVnd(d.price)}</b><button class="btn-soft-add" type="button" data-drink="${d.index}">Thêm +</button></div>
+        </article>`).join('');
       renderDrinkCart();
+    }
+    function renderGearCart(){
+      renderServiceSidebar('gearBookingAside','gear');
+    }
+    function renderGear(){
+      const list=gearItems.map((g,index)=>({...g,index})).filter(g=>gearCatFilter==='all'||g.cat===gearCatFilter);
+      if($('#gearCountLbl'))$('#gearCountLbl').textContent=`${list.length} sản phẩm`;
+      $('#gearList').innerHTML=list.map(g=>`
+        <article class="s-item-card">
+          <div class="s-item-art ${g.tone}"><span class="s-item-ico">${icon(g.ic,'ic-lg')}</span></div>
+          <span class="s-item-cat ${g.tone}">${esc(g.catLbl)}</span>
+          <h4>${esc(g.name)}</h4>
+          <p class="s-item-desc">${esc(g.desc)}</p>
+          <div class="s-item-foot"><b>${fmtVnd(g.price)} / ca</b><button class="btn-soft-add" type="button" data-gear="${g.index}">Chọn thuê +</button></div>
+        </article>`).join('');
+      renderGearCart();
     }
     const wheelPrizes=['Mã SPORT10','Mã SPORT20','Tặng nước suối','Giảm 10%','Thử lại lần sau','Chúc may mắn'];
     function setWheelPrize(index,animate){
@@ -961,7 +1377,17 @@
       if(index>=0)setWheelPrize(index,false);
       else $('#wheelGraphic').classList.remove('spinning','landed');
     }
-    document.querySelectorAll('[data-customer-view]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();closeMenus();customerView(link.dataset.customerView)}));
+    document.addEventListener('click',e=>{
+      const navView=e.target.closest('[data-customer-view]');
+      if(navView){e.preventDefault();closeMenus();customerView(navView.dataset.customerView);return;}
+      const newsTag=e.target.closest('[data-news-sport-tag]');
+      if(newsTag){
+        exploreSportFilter=newsTag.dataset.newsSportTag;
+        $$('#exploreSportPills .pf-pill').forEach(x=>x.classList.toggle('active',x.dataset.exploreSport===exploreSportFilter));
+        renderNews();
+        return;
+      }
+    });
     $('#newsSearch').addEventListener('input',renderNews);
     $('#postCreate').addEventListener('click',()=>{
       editingPost=null;$('#postEditorTitle').textContent='Tạo bài đăng';$('#postKind').value='community';$('#postTitle').value='';$('#postContent').value='';$('#postError').textContent='';$('#postEditor').hidden=false;
@@ -1006,10 +1432,11 @@
       if(drink){
         const session=SC.session(),index=+drink.dataset.drink;
         if(!session||!drinks[index])return;
+        const d=drinks[index];
         const items=selectedDrinkCart(),item=items.find(value=>value.drinkId===index);
-        if(item)item.qty=Math.min(99,item.qty+1);else{const [name,price]=drinks[index];items.push({drinkId:index,name,price,qty:1})}
+        if(item)item.qty=Math.min(99,item.qty+1);else items.push({drinkId:index,name:d.name,price:d.price,qty:1});
         if(!saveDrinkCart(session.id,items)){toast('Không thể lưu giỏ đồ uống.');return}
-        renderDrinkCart();if(det.court)renderPicked();toast('Đã thêm đồ uống vào giỏ.');
+        renderDrinkCart();if(det.court)renderPicked();toast(`Đã thêm ${d.name} vào giỏ.`);
         return;
       }
       const cartButton=e.target.closest('[data-cart-drink]');
@@ -1045,14 +1472,132 @@
     });
     $('#orderTabs').addEventListener('click',e=>{
       const b=e.target.closest('[data-order-tab]');if(!b)return;
-      $$('#orderTabs button').forEach(x=>x.classList.toggle('active',x===b));
       showMy(b.dataset.orderTab);
+    });
+    $('#exploreSportPills')?.addEventListener('click',e=>{
+      const b=e.target.closest('[data-explore-sport]');if(!b)return;
+      exploreSportFilter=b.dataset.exploreSport;
+      $$('#exploreSportPills .pf-pill').forEach(x=>x.classList.toggle('active',x===b));
+      renderNews();
+    });
+    $('#notifFilterPills')?.addEventListener('click',e=>{
+      const b=e.target.closest('[data-nf]');if(!b)return;
+      notifFilter=b.dataset.nf;
+      $$('#notifFilterPills .pf-pill').forEach(x=>x.classList.toggle('active',x===b));
+      renderCustomerNotifs();
+    });
+    $('#drinkCatPills')?.addEventListener('click',e=>{
+      const b=e.target.closest('[data-drink-cat]');if(!b)return;
+      drinkCatFilter=b.dataset.drinkCat;
+      $$('#drinkCatPills .pf-pill').forEach(x=>x.classList.toggle('active',x===b));
+      renderDrinks();
+    });
+    $('#gearCatPills')?.addEventListener('click',e=>{
+      const b=e.target.closest('[data-gear-cat]');if(!b)return;
+      gearCatFilter=b.dataset.gearCat;
+      $$('#gearCatPills .pf-pill').forEach(x=>x.classList.toggle('active',x===b));
+      renderGear();
+    });
+    $('#notifGoOrders')?.addEventListener('click',()=>showMy('all'));
+    function closeCourtPickers(){
+      document.querySelectorAll('.aside-court-picker.open').forEach(p=>{
+        p.classList.remove('open');
+        p.querySelector('.acp-btn')?.setAttribute('aria-expanded','false');
+      });
+    }
+    function openConfirmServiceModal(kind){
+      const ses=SC.session(); if(!ses)return;
+      const isGear=kind==='gear';
+      const items=isGear?selectedGearCart():selectedDrinkCart();
+      if(!items.length){toast(isGear?'Vui lòng chọn đồ thuê trước khi xác nhận.':'Vui lòng chọn đồ uống trước khi xác nhận.');return;}
+      const code=serviceBookingCode[kind]||'';
+      const b=code?upcomingServiceBookings().find(x=>String(x.code||'').toUpperCase()===code.toUpperCase()):null;
+      if(!b){
+        toast('Vui lòng chọn sân sắp tới ở mục "Chọn sân ngay" trước khi xác nhận.');
+        const picker=document.querySelector(`#${isGear?'gearBookingAside':'drinkBookingAside'} .aside-court-picker`);
+        if(picker){picker.classList.add('open');picker.querySelector('.acp-btn')?.setAttribute('aria-expanded','true');}
+        return;
+      }
+      const total=drinkCartTotal(items);
+      const slot=b.slots&&b.slots[0]?describeKey(b.slots[0]).text:'—';
+      pendingConfirmService={kind,bookingCode:b.code,courtName:b.courtName,items:items.map(i=>({name:i.name,price:i.price,qty:i.qty})),total};
+      $('#confirmSvcTitle').textContent=isGear?'Xác nhận thuê đồ & dụng cụ':'Xác nhận đặt đồ uống';
+      $('#confirmSvcSub').textContent=`Đơn sân #${b.code} · ${b.courtName}`;
+      $('#confirmSvcBody').innerHTML=`<div class="pay-rows">
+        <div class="pay-row"><span>Sân nhận</span><b>${esc(b.courtName)}</b></div>
+        <div class="pay-row"><span>Khung giờ</span><b>${esc(slot)}</b></div>
+        <div class="pay-row"><span>${isGear?'Đồ thuê':'Đồ uống'}</span><b>${items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</b></div>
+        <div class="pay-row total"><span>Tổng cộng</span><b>${fmtVnd(total)}</b></div>
+      </div>`;
+      $('#mdConfirmService').hidden=false;
+    }
+    $('#btnDoConfirmService')?.addEventListener('click',()=>{
+      const ses=SC.session(),p=pendingConfirmService;
+      if(!ses||!p)return;
+      const isGear=p.kind==='gear';
+      const all=SC.read(SERVICE_ORDERS_KEY)||[];
+      all.unshift({id:'svc-'+Date.now().toString(36),userId:ses.id,kind:p.kind,bookingCode:p.bookingCode,items:p.items,total:p.total,createdAt:new Date().toISOString()});
+      SC.write(SERVICE_ORDERS_KEY,all);
+      if(isGear){saveGearCart(ses.id,[]);renderGearCart();}
+      else{saveDrinkCart(ses.id,[]);renderDrinkCart();if(det.court)renderPicked();}
+      pendingConfirmService=null;
+      $('#mdConfirmService').hidden=true;
+      toast(isGear?`Đã gửi yêu cầu thuê đồ (${fmtVnd(p.total)}) cho đơn #${p.bookingCode}!`:`Đã gửi đơn đồ uống (${fmtVnd(p.total)}) cho đơn #${p.bookingCode}!`);
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&e.target.matches('.order-row-card[data-order]')){
+        e.preventDefault();openOrderDetail(e.target.dataset.order);
+      }
+      if(e.key==='Escape')closeCourtPickers();
+    });
+    document.addEventListener('click',e=>{
+      const toggleAcp=e.target.closest('[data-toggle-acp]');
+      if(toggleAcp){
+        e.stopPropagation();
+        const picker=toggleAcp.closest('.aside-court-picker');
+        const was=picker.classList.contains('open');
+        closeCourtPickers();
+        if(!was){picker.classList.add('open');toggleAcp.setAttribute('aria-expanded','true');}
+        return;
+      }
+      const pickOpt=e.target.closest('[data-pick-booking-code]');
+      if(pickOpt){
+        const kind=pickOpt.dataset.pickBookingKind,code=pickOpt.dataset.pickBookingCode;
+        serviceBookingCode[kind]=code;
+        closeCourtPickers();
+        if(kind==='gear')renderGearCart();else renderDrinkCart();
+        return;
+      }
+      if(!e.target.closest('.aside-court-picker'))closeCourtPickers();
+      if(e.target.closest('[data-go-orders]')){showMy('upcoming');return;}
+      if(e.target.closest('[data-go-home]')){goHome();return;}
+      const confirmSvc=e.target.closest('[data-confirm-service]');
+      if(confirmSvc){openConfirmServiceModal(confirmSvc.dataset.confirmService);return;}
+      const gearBtn=e.target.closest('[data-gear]');
+      if(gearBtn){
+        const idx=Number(gearBtn.dataset.gear),ses=SC.session();
+        if(!ses||!gearItems[idx])return;
+        const items=selectedGearCart(),ex=items.find(x=>x.gearId===idx);
+        if(ex)ex.qty=Math.min(99,ex.qty+1);else items.push({gearId:idx,name:gearItems[idx].name,price:gearItems[idx].price,qty:1});
+        saveGearCart(ses.id,items);renderGearCart();toast(`Đã chọn thuê ${gearItems[idx].name}.`);
+        return;
+      }
+      const cg=e.target.closest('[data-cart-gear]');
+      if(cg){
+        const idx=Number(cg.dataset.cartGear),act=cg.dataset.cartAction,ses=SC.session();
+        if(!ses)return;
+        let items=selectedGearCart();
+        if(act==='plus')items=items.map(x=>x.gearId===idx?{...x,qty:Math.min(99,x.qty+1)}:x);
+        if(act==='minus')items=items.map(x=>x.gearId===idx?{...x,qty:x.qty-1}:x).filter(x=>x.qty>0);
+        if(act==='remove')items=items.filter(x=>x.gearId!==idx);
+        saveGearCart(ses.id,items);renderGearCart();
+      }
     });
     $('#markNotifsRead').addEventListener('click',()=>{
       const me=SC.session().id,all=SC.getNotifs();
       all.filter(n=>n.role==='all'||n.role==='customer').forEach(n=>{n.readBy=Array.isArray(n.readBy)?n.readBy:[];if(!n.readBy.includes(me))n.readBy.push(me)});
       if(!SC.saveNotifs(all)){toast('Không thể cập nhật thông báo.');return}
-      renderCustomerNotifs();toast('Đã đánh dấu thông báo đã đọc.');
+      renderCustomerNotifs();refreshNotifBadge();toast('Đã đánh dấu thông báo đã đọc.');
     });
     function createTicket(type,title,content){
       const ses=SC.session(),all=SC.getTickets();
@@ -1081,7 +1626,7 @@
     });
     function applyCustomerHash(){
       const route=(location.hash||'#view-search').slice(1).replace(/^view-/,'');
-      const allowed=['search','detail','orders','account','news','community','posts','notifs','support','bug','drinks','wheel'];
+      const allowed=['search','detail','orders','account','services','gear','news','community','posts','notifs','support','bug','drinks','wheel'];
       const view=allowed.includes(route)?route:'search';
       if(view==='orders')renderMy(myMode);
       else if(view==='detail')showView('detail');
@@ -1101,7 +1646,7 @@
         if(view==='community')renderCommunity();
         if(view==='posts')renderMyPosts();
       }
-      if(e.key==='sc_notifs')renderCustomerNotifs();
+      if(e.key==='sc_notifs'){renderCustomerNotifs();refreshNotifBadge();}
       if(e.key==='sc_tickets')renderCustomerBugs();
       if(e.key===PROFILE_KEY)renderAccount();
     });
