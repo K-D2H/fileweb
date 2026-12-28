@@ -2559,8 +2559,41 @@
 .btn-confirm-service:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
 /* === ORDERS CARDS === */
-.orders-page .order-row-card{cursor:default}
+.orders-page .order-row-card{cursor:pointer}
+.orders-page .order-row-card:hover{border-color:#3b82f6;box-shadow:0 8px 20px rgba(37,99,235,.09)}
+.orders-page .order-row-card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .orc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* === SERVICE BOOKING CODE LOOKUP === */
+.aside-empty-court{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 12px 10px;border-top:1px solid #f1f5f9;margin-top:6px;color:var(--muted)}
+.aside-empty-court .aec-ic{color:#0f172a;opacity:.85;margin-bottom:2px}
+.aside-empty-court b{font-size:13px;font-weight:700;color:var(--muted)}
+.aside-empty-court span{font-size:12px;color:#64748b;line-height:1.4}
+
+.scart-section-title{font-size:15px;font-weight:800;margin:2px 0 0;color:var(--ink)}
+
+/* === SERVICE UPCOMING COURT PICKER DROPDOWN === */
+.aside-court-picker{position:relative;width:100%;max-width:210px;margin-top:6px}
+.aside-court-picker.selected-mode{max-width:100%;margin-top:8px}
+.acp-btn{width:100%;height:34px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s}
+.acp-btn:hover{border-color:#3b82f6;color:#1d4ed8;background:#f8fbff}
+.aside-court-picker.open .acp-btn{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12);color:#1d4ed8}
+.aside-court-picker.open .acp-btn .ic{transform:rotate(180deg)}
+.acp-btn .ic{color:var(--muted);transition:transform .16s;flex:none}
+.acp-menu{display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:265px;max-width:85vw;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-md);padding:6px;z-index:45;text-align:left;max-height:240px;overflow-y:auto}
+.aside-court-picker.selected-mode .acp-menu{left:0;transform:none;width:100%}
+.aside-court-picker.open .acp-menu{display:grid;gap:4px}
+.acp-opt{width:100%;text-align:left;padding:9px 10px;border-radius:8px;display:grid;gap:2px;transition:background .12s}
+.acp-opt:hover{background:#f1f5f9}
+.acp-opt.sel{background:#eff6ff;color:#1d4ed8}
+.acp-opt b{font-size:13px;font-weight:700;color:var(--ink)}
+.acp-opt.sel b{color:#1d4ed8}
+.acp-opt small{font-size:11.5px;color:var(--muted)}
+.acp-empty{padding:10px;font-size:12.5px;color:var(--muted);text-align:center}
+
+.confirm-svc-warn{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:11px 13px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;line-height:1.45}
+.confirm-svc-warn .ic{color:#dc2626;margin-top:2px}
+.btn-confirm-service.modal-confirm-btn{width:auto;padding:0 20px;height:42px}
 
 section[id^="view-"]{scroll-margin-top:88px}
 #orderDetailActions button{white-space:nowrap}

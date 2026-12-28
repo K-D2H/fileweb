@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/khach.css?v=20261228g">
+  <link rel="stylesheet" href="css/khach.css?v=20261228i">
 </head>
 
 <body>
@@ -677,10 +677,8 @@
       <div class="service-split">
         <div>
           <div class="pill-filter-bar" id="orderTabs">
-            <button type="button" class="pf-pill active" data-order-tab="all">Tất cả · <span id="ordCntAll">0</span></button>
-            <button type="button" class="pf-pill" data-order-tab="upcoming">Sắp tới · <span id="ordCntUpcoming">0</span></button>
-            <button type="button" class="pf-pill" data-order-tab="done">Đã hoàn thành · <span id="ordCntDone">0</span></button>
-            <button type="button" class="pf-pill" data-order-tab="cancelled">Đã hủy · <span id="ordCntCancelled">0</span></button>
+            <button type="button" class="pf-pill active" data-order-tab="history">Lịch sử</button>
+            <button type="button" class="pf-pill" data-order-tab="upcoming">Sắp tới</button>
           </div>
           <div class="list-subhead"><h3>Danh sách đơn</h3><span id="myInfo"></span></div>
           <div id="myList" class="orders-card-list"></div>
@@ -902,8 +900,25 @@
     </div>
   </div>
 
+  <div class="modal" id="mdConfirmService" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmSvcTitle">
+      <button type="button" class="modal-x" data-close aria-label="Đóng"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <h2 id="confirmSvcTitle">Xác nhận đặt dịch vụ</h2>
+      <p class="sub" id="confirmSvcSub">Kiểm tra lại thông tin trước khi gửi yêu cầu.</p>
+      <div id="confirmSvcBody"></div>
+      <div class="confirm-svc-warn" role="alert">
+        <svg class="ic ic-sm"><use href="#ic-alert"/></svg>
+        <span><b>Cảnh báo:</b> Không thể hoàn tác hành động này sau khi xác nhận đặt đồ.</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" data-close>Hủy</button>
+        <button type="button" class="btn-confirm-service modal-confirm-btn" id="btnDoConfirmService">Xác nhận đặt</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/khach.js?v=20261228g"></script>
+  <script src="js/khach.js?v=20261228i"></script>
 </body>
 </html>

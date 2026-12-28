@@ -799,7 +799,7 @@
       $('#mdOrderDetail').hidden = false;
     }
 
-    let myMode = 'all';
+    let myMode = 'history';
     function renderOrderSideDetail() {
       const aside = $('#orderSideDetail'); if (!aside) return;
       aside.innerHTML = `
@@ -810,25 +810,20 @@
           <button type="button" class="aside-link-btn" data-customer-view="drinks">${icon('ic-cup', 'ic-sm')}Đặt đồ uống cho ca này</button>
         </div>`;
     }
-    function renderMy(mode = 'all') {
-      myMode = mode === 'booked' ? 'upcoming' : mode === 'history' ? 'done' : mode;
+    function renderMy(mode = 'history') {
+      myMode = (mode === 'booked' || mode === 'upcoming') ? 'upcoming' : 'history';
       showView('my');
       $$('#orderTabs button').forEach(b => b.classList.toggle('active', b.dataset.orderTab === myMode));
       const all = myBookings().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       const upcomingList = all.filter(b => b.status === 'confirmed' && !SC.isBookingPast(b));
-      const doneList = all.filter(b => b.status === 'confirmed' && SC.isBookingPast(b));
-      const cancelList = all.filter(b => b.status === 'cancelled');
+      const historyList = all.filter(b => b.status === 'cancelled' || SC.isBookingPast(b));
       if ($('#ordersUpcomingBig')) $('#ordersUpcomingBig').textContent = String(upcomingList.length).padStart(2, '0');
-      if ($('#ordCntAll')) $('#ordCntAll').textContent = all.length;
-      if ($('#ordCntUpcoming')) $('#ordCntUpcoming').textContent = upcomingList.length;
-      if ($('#ordCntDone')) $('#ordCntDone').textContent = doneList.length;
-      if ($('#ordCntCancelled')) $('#ordCntCancelled').textContent = cancelList.length;
-      const items = myMode === 'upcoming' ? upcomingList : myMode === 'done' ? doneList : myMode === 'cancelled' ? cancelList : all;
+      const items = myMode === 'upcoming' ? upcomingList : historyList;
       if ($('#myInfo')) $('#myInfo').textContent = `${items.length} đơn`;
       const box = $('#myList');
       renderOrderSideDetail();
       if (!items.length) {
-        box.innerHTML = `<div class="empty"><div class="big">${icon('ic-ticket', 'ic-xl')}</div><b>Chưa có đơn đặt sân trong mục này</b></div>`;
+        box.innerHTML = `<div class="empty"><div class="big">${icon('ic-ticket', 'ic-xl')}</div><b>${myMode === 'upcoming' ? 'Chưa có lịch đặt sân sắp tới' : 'Chưa có lịch sử đặt sân'}</b></div>`;
         return;
       }
       box.innerHTML = items.map(b => {
@@ -840,12 +835,12 @@
         const slotTxt = b.slots && b.slots[0] ? describeKey(b.slots[0]).text : '—';
         const sportLbl = c ? (TYPES[c.type] || c.type) : 'Thể thao';
         return `
-          <article class="order-row-card">
+          <article class="order-row-card" data-order="${esc(b.code)}" role="button" tabindex="0" aria-label="Xem chi tiết đơn ${esc(b.code)}">
             <div class="orc-top">
               <div>
                 <span class="orc-code">#${esc(b.code)}</span>
                 <h4>${esc(c ? c.name : b.courtName)}</h4>
-                <small>${esc(sportLbl)} · ${b.slots.length} giờ</small>
+                <small>${esc(sportLbl)}${b.slots.length > 1 ? ` · ${b.slots.length} giờ` : ''}</small>
               </div>
               <div class="orc-price">
                 <span class="orc-pill ${pillCls}">${pillTxt}</span>
@@ -855,19 +850,13 @@
             </div>
             <div class="orc-bot">
               <span>${icon('ic-calendar', 'ic-sm')} ${esc(slotTxt)}</span>
-              <div class="orc-actions">
-                <button type="button" class="btn-outline-sm" data-order="${esc(b.code)}">${icon('ic-eye', 'ic-sm')}Xem chi tiết</button>
-                ${cancelled ? `<button type="button" class="btn-outline-sm" data-go-home="1">${icon('ic-arrow-right', 'ic-sm')}Tìm sân khác</button>`
-                  : !upcoming ? `<button type="button" class="btn-outline-sm" data-rebook="${esc(b.code)}">${icon('ic-arrow-right', 'ic-sm')}Đặt lại</button>`
-                  : `<button type="button" class="btn-outline-sm" style="color:#b91c1c;border-color:#fecaca" data-cancel="${esc(b.code)}">Hủy đơn</button>`}
-              </div>
             </div>
           </article>`;
       }).join('');
     }
-    function showMy(mode = 'all') {
+    function showMy(mode = 'history') {
       if (!SC.session()) { openAuth('login', () => showMy(mode)); return; }
-      myMode = mode === 'booked' ? 'upcoming' : mode === 'history' ? 'done' : mode;
+      myMode = (mode === 'booked' || mode === 'upcoming') ? 'upcoming' : 'history';
       if (location.hash !== '#view-orders') location.hash = '#view-orders';
       else renderMy(myMode);
     }
@@ -1260,11 +1249,20 @@
       const rate={SPORT10:.1,SPORT20:.2}[String(code||'').trim().toUpperCase()];
       return rate&&subtotal>0?{code:String(code).trim().toUpperCase(),discount:Math.round(subtotal*rate)}:null;
     }
+    const serviceBookingCode = { gear: '', drinks: '' };
+    let pendingConfirmService = null;
+    function upcomingServiceBookings() {
+      return myBookings()
+        .filter(b => b.status === 'confirmed' && !SC.isBookingPast(b))
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    }
     function renderServiceSidebar(targetId,kind){
       const el=document.getElementById(targetId);if(!el)return;
-      const upcoming=myBookings().filter(b=>b.status==='confirmed'&&!SC.isBookingPast(b));
-      const b=upcoming[0];
-      const slot=b&&b.slots&&b.slots[0]?describeKey(b.slots[0]).text:'Chưa có lịch đặt sắp tới';
+      const upcoming=upcomingServiceBookings();
+      const code=serviceBookingCode[kind]||'';
+      const b=code?upcoming.find(x=>String(x.code||'').toUpperCase()===code.toUpperCase()):null;
+      if(code&&!b)serviceBookingCode[kind]='';
+      const slot=b&&b.slots&&b.slots[0]?describeKey(b.slots[0]).text:'—';
       const isGear=kind==='gear';
       const items=isGear?selectedGearCart():selectedDrinkCart();
       const total=drinkCartTotal(items);
@@ -1274,20 +1272,44 @@
       const title=isGear?'Đồ thuê':'Đồ uống';
       const totalLbl=isGear?'Tạm thuê đồ:':'Tạm tính đồ uống:';
       const emptyTxt=isGear?'Chưa chọn đồ thuê. Nhấn "Chọn thuê +" ở bên trái.':'Chưa chọn đồ uống. Nhấn "Thêm +" ở bên trái.';
+      const optionsHtml=upcoming.length
+        ? upcoming.map(u=>{
+            const uSlot=u.slots&&u.slots[0]?describeKey(u.slots[0]).text:'—';
+            const sel=b&&u.code===b.code?'sel':'';
+            return `<button type="button" class="acp-opt ${sel}" data-pick-booking-kind="${kind}" data-pick-booking-code="${esc(u.code)}">
+              <b>${esc(u.courtName)}</b>
+              <small>#${esc(u.code)} · ${esc(uSlot)}</small>
+            </button>`;
+          }).join('')
+        : `<div class="acp-empty">Chưa có sân sắp tới nào để chọn.</div>`;
+      const pickerHtml=(lbl,extraCls='')=>`
+        <div class="aside-court-picker ${extraCls}">
+          <button type="button" class="acp-btn" data-toggle-acp="${kind}" aria-haspopup="listbox" aria-expanded="false">
+            <span>${esc(lbl)}</span>${icon('ic-chev','ic-sm')}
+          </button>
+          <div class="acp-menu" role="listbox">${optionsHtml}</div>
+        </div>`;
       el.innerHTML=`
         <div class="aside-card">
           <span class="aside-eyebrow">NHẬN TẠI SÂN</span>
           <h4>Đơn sân đang chọn</h4>
-          <div class="aside-booking-meta">
-            <b>${esc(b?b.courtName:'Chưa có đơn sân sắp tới')}</b>
-            <span>${icon('ic-calendar','ic-sm')} ${esc(slot)}</span>
-            ${b?`<small>#${esc(b.code)} · Nhận tại quầy sân</small>`:`<small>Hãy đặt sân để gắn dịch vụ kèm theo.</small>`}
-          </div>
-          <button type="button" class="aside-link-btn" ${b?'data-go-orders="1"':'data-go-home="1"'}>${b?'Xem đơn sân':'Đặt sân ngay'} ${icon('ic-arrow-right','ic-sm')}</button>
+          ${b?`
+            <div class="aside-booking-meta">
+              <b>${esc(b.courtName)}</b>
+              <span>${icon('ic-calendar','ic-sm')} ${esc(slot)}</span>
+              <small>#${esc(b.code)} · Nhận tại quầy sân</small>
+            </div>
+            ${pickerHtml('Đổi sân sắp tới','selected-mode')}`
+          :`
+            <div class="aside-empty-court">
+              <span class="aec-ic">${icon('ic-logout','ic-lg')}</span>
+              <b>Bạn chưa chọn sân nào</b>
+              ${pickerHtml('Chọn sân ngay')}
+            </div>`}
         </div>
         <div class="aside-card sidebar-cart-card">
           <span class="scart-badge">Giỏ hàng</span>
-          <h4>${title}</h4>
+          <h4 class="scart-section-title">${title}</h4>
           ${items.length?`<div class="scart-items">${items.map(item=>`
             <div class="scart-item">
               <div class="scart-info">
@@ -1477,27 +1499,80 @@
       renderGear();
     });
     $('#notifGoOrders')?.addEventListener('click',()=>showMy('all'));
-    document.addEventListener('click',e=>{
-      if(e.target.closest('[data-go-orders]')){showMy('all');return;}
-      if(e.target.closest('[data-go-home]')){goHome();return;}
-      const confirmSvc=e.target.closest('[data-confirm-service]');
-      if(confirmSvc){
-        const kind=confirmSvc.dataset.confirmService,ses=SC.session();
-        if(!ses)return;
-        const isGear=kind==='gear';
-        const items=isGear?selectedGearCart():selectedDrinkCart();
-        if(!items.length){toast(isGear?'Vui lòng chọn đồ thuê trước khi xác nhận.':'Vui lòng chọn đồ uống trước khi xác nhận.');return;}
-        const upcoming=myBookings().filter(b=>b.status==='confirmed'&&!SC.isBookingPast(b));
-        const b=upcoming[0];
-        const all=SC.read(SERVICE_ORDERS_KEY)||[];
-        const total=drinkCartTotal(items);
-        all.unshift({id:'svc-'+Date.now().toString(36),userId:ses.id,kind,bookingCode:b?b.code:'',items:items.map(i=>({name:i.name,price:i.price,qty:i.qty})),total,createdAt:new Date().toISOString()});
-        SC.write(SERVICE_ORDERS_KEY,all);
-        if(isGear){saveGearCart(ses.id,[]);renderGearCart();}
-        else{saveDrinkCart(ses.id,[]);renderDrinkCart();if(det.court)renderPicked();}
-        toast(isGear?`Đã gửi yêu cầu thuê đồ (${fmtVnd(total)})${b?` cho đơn #${b.code}`:''}!`:`Đã gửi đơn đồ uống (${fmtVnd(total)})${b?` cho đơn #${b.code}`:''}!`);
+    function closeCourtPickers(){
+      document.querySelectorAll('.aside-court-picker.open').forEach(p=>{
+        p.classList.remove('open');
+        p.querySelector('.acp-btn')?.setAttribute('aria-expanded','false');
+      });
+    }
+    function openConfirmServiceModal(kind){
+      const ses=SC.session(); if(!ses)return;
+      const isGear=kind==='gear';
+      const items=isGear?selectedGearCart():selectedDrinkCart();
+      if(!items.length){toast(isGear?'Vui lòng chọn đồ thuê trước khi xác nhận.':'Vui lòng chọn đồ uống trước khi xác nhận.');return;}
+      const code=serviceBookingCode[kind]||'';
+      const b=code?upcomingServiceBookings().find(x=>String(x.code||'').toUpperCase()===code.toUpperCase()):null;
+      if(!b){
+        toast('Vui lòng chọn sân sắp tới ở mục "Chọn sân ngay" trước khi xác nhận.');
+        const picker=document.querySelector(`#${isGear?'gearBookingAside':'drinkBookingAside'} .aside-court-picker`);
+        if(picker){picker.classList.add('open');picker.querySelector('.acp-btn')?.setAttribute('aria-expanded','true');}
         return;
       }
+      const total=drinkCartTotal(items);
+      const slot=b.slots&&b.slots[0]?describeKey(b.slots[0]).text:'—';
+      pendingConfirmService={kind,bookingCode:b.code,courtName:b.courtName,items:items.map(i=>({name:i.name,price:i.price,qty:i.qty})),total};
+      $('#confirmSvcTitle').textContent=isGear?'Xác nhận thuê đồ & dụng cụ':'Xác nhận đặt đồ uống';
+      $('#confirmSvcSub').textContent=`Đơn sân #${b.code} · ${b.courtName}`;
+      $('#confirmSvcBody').innerHTML=`<div class="pay-rows">
+        <div class="pay-row"><span>Sân nhận</span><b>${esc(b.courtName)}</b></div>
+        <div class="pay-row"><span>Khung giờ</span><b>${esc(slot)}</b></div>
+        <div class="pay-row"><span>${isGear?'Đồ thuê':'Đồ uống'}</span><b>${items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}</b></div>
+        <div class="pay-row total"><span>Tổng cộng</span><b>${fmtVnd(total)}</b></div>
+      </div>`;
+      $('#mdConfirmService').hidden=false;
+    }
+    $('#btnDoConfirmService')?.addEventListener('click',()=>{
+      const ses=SC.session(),p=pendingConfirmService;
+      if(!ses||!p)return;
+      const isGear=p.kind==='gear';
+      const all=SC.read(SERVICE_ORDERS_KEY)||[];
+      all.unshift({id:'svc-'+Date.now().toString(36),userId:ses.id,kind:p.kind,bookingCode:p.bookingCode,items:p.items,total:p.total,createdAt:new Date().toISOString()});
+      SC.write(SERVICE_ORDERS_KEY,all);
+      if(isGear){saveGearCart(ses.id,[]);renderGearCart();}
+      else{saveDrinkCart(ses.id,[]);renderDrinkCart();if(det.court)renderPicked();}
+      pendingConfirmService=null;
+      $('#mdConfirmService').hidden=true;
+      toast(isGear?`Đã gửi yêu cầu thuê đồ (${fmtVnd(p.total)}) cho đơn #${p.bookingCode}!`:`Đã gửi đơn đồ uống (${fmtVnd(p.total)}) cho đơn #${p.bookingCode}!`);
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&e.target.matches('.order-row-card[data-order]')){
+        e.preventDefault();openOrderDetail(e.target.dataset.order);
+      }
+      if(e.key==='Escape')closeCourtPickers();
+    });
+    document.addEventListener('click',e=>{
+      const toggleAcp=e.target.closest('[data-toggle-acp]');
+      if(toggleAcp){
+        e.stopPropagation();
+        const picker=toggleAcp.closest('.aside-court-picker');
+        const was=picker.classList.contains('open');
+        closeCourtPickers();
+        if(!was){picker.classList.add('open');toggleAcp.setAttribute('aria-expanded','true');}
+        return;
+      }
+      const pickOpt=e.target.closest('[data-pick-booking-code]');
+      if(pickOpt){
+        const kind=pickOpt.dataset.pickBookingKind,code=pickOpt.dataset.pickBookingCode;
+        serviceBookingCode[kind]=code;
+        closeCourtPickers();
+        if(kind==='gear')renderGearCart();else renderDrinkCart();
+        return;
+      }
+      if(!e.target.closest('.aside-court-picker'))closeCourtPickers();
+      if(e.target.closest('[data-go-orders]')){showMy('upcoming');return;}
+      if(e.target.closest('[data-go-home]')){goHome();return;}
+      const confirmSvc=e.target.closest('[data-confirm-service]');
+      if(confirmSvc){openConfirmServiceModal(confirmSvc.dataset.confirmService);return;}
       const gearBtn=e.target.closest('[data-gear]');
       if(gearBtn){
         const idx=Number(gearBtn.dataset.gear),ses=SC.session();
