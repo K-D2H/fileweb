@@ -762,7 +762,9 @@ $('#cpOk').onclick=()=>{
 
 /* ---------- Posts, notifications, tickets and owner account ---------- */
 const POST_IMAGES_KEY='sc_post_images';
-let editingPostId=null,editingPostImage='',ownerPostImageChanged=false,ownerPostsTab='mine',ownerNotifFilter='all';
+const OWNER_PAGE_SIZE={posts:4,news:4,notifs:5};
+let editingPostId=null,editingPostImage='',ownerPostImageChanged=false,ownerNotifFilter='all';
+const ownerPages={posts:1,news:1,notifs:1};
 function currentPosts(){return SC.getPosts()}
 function getPostImages(){
   const images=SC.read(POST_IMAGES_KEY);
@@ -777,6 +779,33 @@ function postSource(p,owner){
   if(p.authorRole==='system'||p.authorId==='sportcourt')return['Hệ thống','system'];
   return[p.authorRole==='owner'?'Chủ sân khác':'Khách hàng','other'];
 }
+function paginateItems(items,key){
+  const size=OWNER_PAGE_SIZE[key]||5;
+  const total=items.length;
+  const totalPages=Math.max(1,Math.ceil(total/size));
+  ownerPages[key]=Math.min(Math.max(1,ownerPages[key]||1),totalPages);
+  const start=(ownerPages[key]-1)*size;
+  return{slice:items.slice(start,start+size),page:ownerPages[key],totalPages,total,size};
+}
+function renderOwnerPager(el,key,meta,onChange){
+  if(!el)return;
+  if(!meta.total){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  const start=meta.total?(meta.page-1)*meta.size+1:0;
+  const end=Math.min(meta.total,meta.page*meta.size);
+  let btns=`<button type="button" data-page="${meta.page-1}"${meta.page<=1?' disabled':''}>← Trước</button>`;
+  for(let i=1;i<=meta.totalPages;i++){
+    btns+=`<button type="button" class="${i===meta.page?'active':''}" data-page="${i}">${i}</button>`;
+  }
+  btns+=`<button type="button" data-page="${meta.page+1}"${meta.page>=meta.totalPages?' disabled':''}>Sau →</button>`;
+  el.innerHTML=`<span class="owner-pager-info">Hiển thị ${start}–${end} / ${meta.total} mục · Trang ${meta.page}/${meta.totalPages}</span><div class="owner-pager-btns">${btns}</div>`;
+  el.onclick=e=>{
+    const btn=e.target.closest('button[data-page]');if(!btn||btn.disabled)return;
+    ownerPages[key]=Number(btn.dataset.page);
+    onChange();
+    el.closest('.view')?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+}
 function renderPostCard(p,owner,images){
   const own=p.authorId===owner.id,source=postSource(p,owner),storedImage=images[String(p.id)];
   const image=typeof storedImage==='string'&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(storedImage)?storedImage:'';
@@ -786,23 +815,48 @@ function renderPostCard(p,owner,images){
     <div class="owner-card-actions"><button class="btn" type="button" data-read-post="${esc(p.id)}">Đọc</button>${own?`<button class="btn" type="button" data-edit-post="${esc(p.id)}">Sửa</button><button class="btn danger" type="button" data-delete-post="${esc(p.id)}">Xóa</button>`:''}</div>
   </article>`;
 }
+function renderNewsHeroCard(p,owner,images){
+  const own=p.authorId===owner.id,source=postSource(p,owner),storedImage=images[String(p.id)];
+  const image=typeof storedImage==='string'&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(storedImage)?storedImage:'';
+  return `<article class="owner-hero-card">
+    ${image?`<img class="owner-hero-thumb" src="${esc(image)}" alt="Ảnh minh họa">`:''}
+    <div class="owner-hero-body">
+      <div>
+        <div class="owner-hero-top">
+          <div class="post-badges"><small class="pill ${p.kind==='news'?'blue':'gray'}">${p.kind==='news'?'Tin tức':'Cộng đồng'}</small><small class="post-source">${esc(source[0])}</small></div>
+          <small>${new Date(p.createdAt).toLocaleDateString('vi-VN')}</small>
+        </div>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.content)}</p>
+      </div>
+      <div class="owner-hero-foot">
+        <small>Đăng bởi ${esc(p.authorName||'SPORT.COURT')}</small>
+        <div class="owner-card-actions"><button class="btn" type="button" data-read-post="${esc(p.id)}">Đọc</button>${own?`<button class="btn" type="button" data-edit-post="${esc(p.id)}">Sửa</button><button class="btn danger" type="button" data-delete-post="${esc(p.id)}">Xóa</button>`:''}</div>
+      </div>
+    </div>
+  </article>`;
+}
 function renderOwnerPosts(){
   const owner=SC.session(), posts=currentPosts();
-  const base=ownerPostsTab==='mine'?posts.filter(p=>p.authorId===owner.id):posts;
+  const mine=posts.filter(p=>p.authorId===owner.id);
   const query=normalizeText($('#ownerPostSearch').value),kind=$('#ownerPostKindFilter').value,images=getPostImages();
-  const filtered=base.filter(p=>(!kind||p.kind===kind)&&(!query||normalizeText([p.title,p.content,p.authorName].join(' ')).includes(query)));
-  $$('#ownerPostTabs button').forEach(button=>button.classList.toggle('active',button.dataset.postTab===ownerPostsTab));
-  $('#ownerPosts').innerHTML=filtered.map(p=>renderPostCard(p,owner,images)).join('')||'<p class="subtitle">Chưa có bài đăng phù hợp.</p>';
+  const filtered=mine.filter(p=>(!kind||p.kind===kind)&&(!query||normalizeText([p.title,p.content,p.authorName].join(' ')).includes(query)));
+  const paged=paginateItems(filtered,'posts');
+  $('#ownerPosts').innerHTML=paged.slice.map(p=>renderPostCard(p,owner,images)).join('')||'<p class="subtitle">Bạn chưa có bài đăng phù hợp.</p>';
+  renderOwnerPager($('#ownerPostsPager'),'posts',paged,renderOwnerPosts);
   renderOwnerNews(posts,owner,images);
 }
 function renderOwnerNews(posts=currentPosts(),owner=SC.session(),images=getPostImages()){
-  const query=normalizeText($('#ownerNewsSearch').value),source=$('#ownerNewsSource').value;
+  const query=normalizeText($('#ownerNewsSearch').value),filter=$('#ownerNewsSource').value;
   const filtered=posts.filter(p=>{
-    if(p.kind!=='news')return false;
-    const category=p.authorRole==='system'||p.authorId==='sportcourt'?'system':p.authorRole==='owner'?'owner':'other';
-    return(!source||category===source)&&(!query||normalizeText([p.title,p.content,p.authorName].join(' ')).includes(query));
+    const isSystem=p.authorRole==='system'||p.authorId==='sportcourt';
+    const isOwner=p.authorRole==='owner';
+    const matchFilter=!filter||(filter==='system'&&isSystem)||(filter==='owner'&&isOwner)||(filter==='community'&&p.kind==='community')||(filter==='news'&&p.kind==='news');
+    return matchFilter&&(!query||normalizeText([p.title,p.content,p.authorName].join(' ')).includes(query));
   });
-  $('#ownerNews').innerHTML=filtered.map(p=>renderPostCard(p,owner,images)).join('')||'<p class="subtitle">Chưa có tin tức phù hợp.</p>';
+  const paged=paginateItems(filtered,'news');
+  $('#ownerNews').innerHTML=paged.slice.map(p=>renderNewsHeroCard(p,owner,images)).join('')||'<p class="subtitle">Chưa có tin tức phù hợp.</p>';
+  renderOwnerPager($('#ownerNewsPager'),'news',paged,()=>renderOwnerNews());
 }
 function openOwnerPost(post){
   editingPostId=post?post.id:null;
@@ -852,18 +906,35 @@ $('#ownerPostImageFile').addEventListener('change',async e=>{
 $('#ownerPostImageRemove').onclick=()=>{
   editingPostImage='';ownerPostImageChanged=true;$('#ownerPostImagePreview').removeAttribute('src');$('#ownerPostImageEditor').hidden=true;
 };
-$('#ownerPostTabs').addEventListener('click',e=>{
-  const button=e.target.closest('[data-post-tab]');if(!button)return;
-  ownerPostsTab=button.dataset.postTab;renderOwnerPosts();
-});
-$('#ownerPostSearch').addEventListener('input',renderOwnerPosts);
-$('#ownerPostKindFilter').addEventListener('change',renderOwnerPosts);
-$('#ownerNewsSearch').addEventListener('input',()=>renderOwnerNews());
-$('#ownerNewsSource').addEventListener('change',()=>renderOwnerNews());
+$('#ownerPostSearch').addEventListener('input',()=>{ownerPages.posts=1;renderOwnerPosts()});
+$('#ownerPostKindFilter').addEventListener('change',()=>{ownerPages.posts=1;renderOwnerPosts()});
+$('#ownerNewsSearch').addEventListener('input',()=>{ownerPages.news=1;renderOwnerNews()});
+$('#ownerNewsSource').addEventListener('change',()=>{ownerPages.news=1;renderOwnerNews()});
 $('#ownerNotifFilters').addEventListener('click',e=>{
   const button=e.target.closest('[data-notif-filter]');if(!button)return;
-  ownerNotifFilter=button.dataset.notifFilter;renderOwnerNotifs();
+  ownerNotifFilter=button.dataset.notifFilter;ownerPages.notifs=1;renderOwnerNotifs();
 });
+function markNotifReadById(id){
+  const owner=SC.session(),notifs=SC.getNotifs(),notif=notifs.find(item=>String(item.id)===String(id));
+  if(!notif)return null;
+  notif.readBy=Array.isArray(notif.readBy)?notif.readBy:[];
+  if(!notif.readBy.includes(owner.id)){
+    notif.readBy.push(owner.id);
+    if(!SC.saveNotifs(notifs)){toast('Không thể cập nhật thông báo.');return null}
+  }
+  return notif;
+}
+function openNotifReader(id){
+  const notif=markNotifReadById(id);
+  if(!notif)return;
+  $('#ownerReaderTitle').textContent=notif.title;
+  $('#ownerReaderMeta').textContent=`Thông báo · ${new Date(notif.date).toLocaleString('vi-VN')}`;
+  $('#ownerReaderContent').textContent=notif.content;
+  $('#ownerReaderImage').removeAttribute('src');
+  $('#ownerReaderImage').hidden=true;
+  $('#ownerPostReader').classList.add('show');
+  renderOwnerNotifs();
+}
 function renderOwnerNotifs(){
   const owner=SC.session(), list=SC.getNotifs().filter(n=>n.role==='all'||n.role==='owner');
   const unread=list.filter(n=>!Array.isArray(n.readBy)||!n.readBy.includes(owner.id)).length;
@@ -872,10 +943,27 @@ function renderOwnerNotifs(){
   $('#ownerBell').setAttribute('aria-label',unread?`Thông báo, ${unread} chưa đọc`:'Thông báo, tất cả đã đọc');
   $$('#ownerNotifFilters button').forEach(button=>button.classList.toggle('active',button.dataset.notifFilter===ownerNotifFilter));
   const visible=ownerNotifFilter==='unread'?list.filter(n=>!Array.isArray(n.readBy)||!n.readBy.includes(owner.id)):list;
-  $('#ownerNotifs').innerHTML=visible.map(n=>{
+  const paged=paginateItems(visible,'notifs');
+  $('#ownerNotifs').innerHTML=paged.slice.map(n=>{
     const isRead=Array.isArray(n.readBy)&&n.readBy.includes(owner.id);
-    return `<article class="owner-card ${isRead?'is-read':'is-unread'}"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p><small>${new Date(n.date).toLocaleString('vi-VN')}</small>${isRead?'':`<div class="owner-card-actions"><button class="btn mark-read" type="button" data-read-notif="${esc(n.id)}">Đánh dấu đã đọc</button></div>`}</article>`;
+    return `<article class="owner-hero-card owner-notif-hero ${isRead?'is-read':'is-unread'}" data-open-notif="${esc(n.id)}" tabindex="0" role="button" aria-label="Đọc thông báo: ${esc(n.title)}">
+      <div class="owner-hero-body">
+        <div>
+          <div class="owner-hero-top">
+            <span class="notif-status-pill ${isRead?'read':'unread'}">${isRead?'Đã đọc':'Chưa đọc'}</span>
+            <small>${new Date(n.date).toLocaleString('vi-VN')}</small>
+          </div>
+          <h3>${esc(n.title)}</h3>
+          <p>${esc(n.content)}</p>
+        </div>
+        <div class="owner-hero-foot">
+          <small>Nhấn vào thông báo để đọc chi tiết</small>
+          ${isRead?'':`<div class="owner-card-actions"><button class="btn mark-read" type="button" data-read-notif="${esc(n.id)}">Đánh dấu đã đọc</button></div>`}
+        </div>
+      </div>
+    </article>`;
   }).join('')||`<p class="subtitle">${ownerNotifFilter==='unread'?'Không còn thông báo chưa đọc.':'Chưa có thông báo.'}</p>`;
+  renderOwnerPager($('#ownerNotifsPager'),'notifs',paged,renderOwnerNotifs);
 }
 function renderOwnerBugTickets(){
   const owner=SC.session(),status=$('#ownerTicketStatusFilter').value,tickets=SC.getTickets().filter(t=>t.type==='bug'&&t.authorId===owner.id&&(!status||ticketStatus(t)===status));
@@ -1074,12 +1162,14 @@ $('#ownerPostSave').onclick=()=>{
 document.addEventListener('click',async e=>{
   const markRead=e.target.closest('[data-read-notif]');
   if(markRead){
-    const owner=SC.session(),notifs=SC.getNotifs(),notif=notifs.find(item=>String(item.id)===markRead.dataset.readNotif);
-    if(!notif)return;
-    notif.readBy=Array.isArray(notif.readBy)?notif.readBy:[];
-    if(!notif.readBy.includes(owner.id))notif.readBy.push(owner.id);
-    if(!SC.saveNotifs(notifs)){toast('Không thể cập nhật thông báo.');return}
-    renderOwnerNotifs();return;
+    e.stopPropagation();
+    if(markNotifReadById(markRead.dataset.readNotif))renderOwnerNotifs();
+    return;
+  }
+  const openNotif=e.target.closest('[data-open-notif]');
+  if(openNotif){
+    openNotifReader(openNotif.dataset.openNotif);
+    return;
   }
   const edit=e.target.closest('[data-edit-post]');
   if(edit){const post=currentPosts().find(p=>p.id===edit.dataset.editPost&&p.authorId===SC.session().id);if(post)openOwnerPost(post);return}
@@ -1104,6 +1194,12 @@ document.addEventListener('click',async e=>{
   if(read){const post=currentPosts().find(p=>p.id===read.dataset.readPost);if(!post)return;const image=postImageFor(post.id);$('#ownerReaderTitle').textContent=post.title;$('#ownerReaderMeta').textContent=`${post.authorName||'SPORT.COURT'} · ${new Date(post.createdAt).toLocaleString('vi-VN')}`;$('#ownerReaderContent').textContent=post.content;$('#ownerReaderImage').src=image;$('#ownerReaderImage').hidden=!image;$('#ownerPostReader').classList.add('show')}
 });
 $('#ownerReaderClose').onclick=()=>$('#ownerPostReader').classList.remove('show');
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const openNotif=e.target.closest('[data-open-notif]');
+  if(!openNotif||e.target.closest('[data-read-notif]'))return;
+  e.preventDefault();openNotifReader(openNotif.dataset.openNotif);
+});
 $('#ownerMarkRead').onclick=()=>{
   const owner=SC.session(),all=SC.getNotifs();
   all.forEach(n=>{if(n.role==='all'||n.role==='owner'){n.readBy=Array.isArray(n.readBy)?n.readBy:[];if(!n.readBy.includes(owner.id))n.readBy.push(owner.id)}});
